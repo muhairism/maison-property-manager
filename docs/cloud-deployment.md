@@ -7,7 +7,7 @@ The report's submitted commit is `626568edf27b836364b1c4f2908e9333836e908f`. Its
 Browser → Vercel web container (Flask/Waitress) → Neon PostgreSQL.
 For AI: web → private service binding → n8n → Vercel AI Gateway → validated draft → explicit review and form submission.
 
-`vercel.json` exposes only the web service. The n8n service has no public rewrite. The editor is disabled. A fresh n8n instance imports the versioned workflow into ephemeral SQLite at startup; no business records or execution payloads depend on that filesystem. PostgreSQL holds the persistent portfolio and transactionally saved audit events. Waitress trusts the host/protocol headers supplied by Vercel; this entry point must remain behind Vercel ingress and must not be exposed directly. The application reads balances after inference to avoid returning values read before a slow model response.
+`vercel.json` exposes only the web service. The n8n service has no public rewrite. The editor is disabled. A fresh n8n instance imports the versioned workflow into ephemeral SQLite at startup; no business records or execution payloads depend on that filesystem. PostgreSQL holds the persistent portfolio and transactionally saved audit events. Waitress trusts the host/protocol headers supplied by Vercel; this entry point must remain behind Vercel ingress and must not be exposed directly. The adapter retries transient startup responses (404/502/503) at most six times within a 120-second deadline; authentication failures are not retried. The application reads balances after inference to avoid returning values read before a slow model response.
 
 This is a fictional public demo, not a production tenancy system. Each browser gets its own signed-cookie workspace, retained for seven days from creation. Losing the cookie loses access to that workspace. No account recovery or real-user identity is provided. Do not enter real personal data. Workspace creation is capped at 100; each workspace allows 1,000 API requests and 20 AI requests per UTC day. These bounds reduce resource consumption but are not comprehensive abuse protection. No load or penetration test is claimed.
 
@@ -44,7 +44,7 @@ docker stop maison-pg-test
 docker rm maison-pg-test
 ```
 
-Tested PostgreSQL: 17.11, Linux container on Docker Engine 29.7.2. The tests exercise concurrent payments, restart persistence, duplicate email handling, lease conflicts, identity sequences, visitor isolation, cookie tampering, the cloud AI transport contract and its daily limit. Gateway calls are mocked in this deterministic suite. The cloud-extension suite recorded 106 passing tests (including four real PostgreSQL integration tests). Without `MAISON_TEST_POSTGRES`, those four are explicitly skipped. Live cloud checks are recorded separately; local Ollama smoke results are not cloud accuracy results.
+Tested PostgreSQL: 17.11, Linux container on Docker Engine 29.7.2. The tests exercise concurrent payments, restart persistence, duplicate email handling, lease conflicts, identity sequences, visitor isolation, cookie tampering, the cloud AI transport contract and its daily limit. Gateway calls are mocked in this deterministic suite. The cloud-extension suite recorded 109 passing tests (including four real PostgreSQL integration tests). Without `MAISON_TEST_POSTGRES`, those four are explicitly skipped. Live cloud checks are recorded separately; local Ollama smoke results are not cloud accuracy results.
 
 ## References
 

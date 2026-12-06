@@ -27,7 +27,7 @@ def test_cold_webhook_retry_does_not_duplicate_a_write(monkeypatch, client, post
 
     def starting(req, **kwargs):
         calls.append(req)
-        if len(calls) == 1:
+        if len(calls) <= 4:
             raise HTTPError(req.full_url, 404, "Webhook starting", {}, io.BytesIO())
         return io.BytesIO(
             json.dumps({"message": {"content": json.dumps(answer)}}).encode()
@@ -38,8 +38,36 @@ def test_cold_webhook_retry_does_not_duplicate_a_write(monkeypatch, client, post
     before = client.get("/api/snapshot").json
     result = post("assistant", dict(unit_id=10, message="My transfer is not confirmed"))
     assert result.status_code == 200 and result.json["team"] == "Accounts"
-    assert len(calls) == 2
+    assert len(calls) == 5
     assert client.get("/api/snapshot").json == before
+
+
+@pytest.mark.parametrize("status, attempts", [(404, 6), (403, 1)])
+def test_workflow_retry_is_bounded_and_excludes_auth_errors(monkeypatch, status, attempts):
+    calls = []
+
+    def unavailable(req, **kwargs):
+        calls.append(req)
+        raise HTTPError(req.full_url, status, "Unavailable", {}, io.BytesIO())
+
+    monkeypatch.setattr(assistant, "urlopen", unavailable)
+    monkeypatch.setattr(assistant, "sleep", lambda seconds: None)
+    with pytest.raises(HTTPError):
+        assistant.read_workflow(assistant.Request("http://localhost/webhook"))
+    assert len(calls) == attempts
+
+
+def test_workflow_retry_stops_at_total_deadline(monkeypatch):
+    clock = iter([0, 0, 121, 121])
+    monkeypatch.setattr(assistant, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(assistant, "sleep", lambda seconds: None)
+
+    def unavailable(req, **kwargs):
+        raise HTTPError(req.full_url, 503, "Starting", {}, io.BytesIO())
+
+    monkeypatch.setattr(assistant, "urlopen", unavailable)
+    with pytest.raises(TimeoutError):
+        assistant.read_workflow(assistant.Request("http://localhost/webhook"))
 
 
 def test_ai_draft_review_submission_and_persistence(monkeypatch, app, client, post):

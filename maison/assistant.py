@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import URLError, HTTPError
-from time import sleep
+from time import sleep, monotonic
 from flask import current_app, request as flask_request
 from . import service
 from .domain import DomainError, identifier, text
@@ -43,17 +43,21 @@ JSON: {"action":"help","category":"general","priority":"normal","title":""}
 
 
 def read_workflow(request):
-    # A cold n8n instance can open its port just before registering its webhook.
+    # A cold n8n instance opens its port before asynchronously activating workflows.
     # Retrying inference is safe: the workflow never writes business records.
-    for attempt in range(3):
+    deadline = monotonic() + 120
+    for attempt in range(6):
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise TimeoutError("AI startup deadline exceeded")
         try:
-            with urlopen(request, timeout=100) as response:
+            with urlopen(request, timeout=min(100, remaining)) as response:
                 return response.read(65537)
         except HTTPError as error:
-            if error.code not in {404, 502, 503} or attempt == 2:
+            if error.code not in {404, 502, 503} or attempt == 5:
                 raise
             error.close()
-            sleep(1 + attempt)
+            sleep(min(2 ** (attempt + 1), max(0, deadline - monotonic())))
 
 
 def call_workflow(message):
