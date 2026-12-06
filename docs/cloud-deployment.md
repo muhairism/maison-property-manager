@@ -2,6 +2,8 @@
 
 The report's submitted commit is `626568edf27b836364b1c4f2908e9333836e908f`. Its local results remain the grading evidence for that version. This extension adds a hosted demonstration and does not retroactively change the submitted report.
 
+Live demo: **https://maison-property-manager.vercel.app**. Runtime source: [`7e8ea58567f06ff558a5bb3585e452ab41d6025e`](https://github.com/muhairism/maison-property-manager/tree/7e8ea58567f06ff558a5bb3585e452ab41d6025e). Later documentation commits may add observations without changing deployed code. The exact runtime file hashes and separate live observations are in [cloud-verification.json](../results/cloud-verification.json).
+
 ## Architecture and access
 
 Browser → Vercel web container (Flask/Waitress) → Neon PostgreSQL.
@@ -15,7 +17,7 @@ This is a fictional public demo, not a production tenancy system. Each browser g
 
 Prerequisites: a Vercel project supporting Services and the Container Runtime (both Beta), a Neon PostgreSQL database, and Vercel AI Gateway access/credits. No local computer, Ollama or local n8n process is required after deployment. The local README workflow remains available without paid APIs.
 
-1. Import this repository into Vercel. Connect a **Neon Free** database through Storage; accept the provider terms using your own account. Use the same region for both services and database (tested deployment: `iad1`).
+1. Import this repository into Vercel and select **`codex/cloud-deployment`** as the deployment branch (the default branch preserves the local submission). Connect a **Neon Free** database through Storage; accept the provider terms using your own account. Use the same region for both services and database (tested deployment: `iad1`).
 2. Set `MAISON_CLOUD_DEMO=1`, `MAISON_AS_OF=2026-12-06` and `PORT=8080` in the deployment environment. Neon supplies `DATABASE_URL_UNPOOLED` (preferred here for session-scoped namespaces). Use TLS; never commit database URLs.
 3. Generate separate random values for `MAISON_SESSION_SECRET` and `N8N_ENCRYPTION_KEY` and store them as sensitive Vercel environment variables. Example generator: `python -c 'import secrets; print(secrets.token_urlsafe(48))'`. Do not save its output in Git or chat.
 4. Enable project OIDC. The function reads `x-vercel-oidc-token` on each invocation and passes it only through the private binding to the fixed Gateway endpoint. There is no permanent LLM API key in source. `N8N_INTERNAL_URL` is injected by the binding; do not set it manually.
@@ -45,6 +47,10 @@ docker rm maison-pg-test
 ```
 
 Tested PostgreSQL: 17.11, Linux container on Docker Engine 29.7.2. The tests exercise concurrent payments, restart persistence, duplicate email handling, lease conflicts, identity sequences, visitor isolation, cookie tampering, the cloud AI transport contract and its daily limit. Gateway calls are mocked in this deterministic suite. The cloud-extension suite recorded 109 passing tests (including four real PostgreSQL integration tests). Without `MAISON_TEST_POSTGRES`, those four are explicitly skipped. Live cloud checks are recorded separately; local Ollama smoke results are not cloud accuracy results.
+
+## Public HTTPS smoke check
+
+From this branch, run `uv run --locked python scripts/smoke_cloud.py`. It creates two fresh fictional workspaces and checks anonymous access, a real cloud AI payment draft, explicit submission, payment persistence, identical-payment replay and visitor isolation. It writes `results/cloud-http.json`. One AI call uses metered Gateway inference. This command never transfers funds and must only target the fictional cloud demo. The first call can take roughly a minute while n8n starts; the adapter has a bounded startup retry.
 
 ## References
 

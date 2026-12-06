@@ -1,0 +1,15 @@
+{
+  "observed_at_utc": "2026-12-06T12:13:36.438588+00:00",
+  "url": "https://maison-property-manager.vercel.app",
+  "method": "Anonymous HTTPS requests with separate cookie jars; real cloud AI",
+  "checks": {
+    "anonymous_health_and_snapshot": true,
+    "ai_draft_routes_accounts_without_ledger_write": true,
+    "explicit_ticket_submission": true,
+    "sample_payment_balance_600_to_500_aed": true,
+    "payment_replay_idempotent": true,
+    "persistent_read_after_writes": true,
+    "separate_visitor_isolation": true
+  },
+  "limitations": "Smoke test, not AI accuracy, browser regression or load evaluation."
+}

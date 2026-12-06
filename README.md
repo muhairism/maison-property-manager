@@ -6,6 +6,8 @@ A working local application for a property manager: properties and units, tenant
 
 ## Submitted version and online extension
 
+**[Open the Maison cloud demo](https://maison-property-manager.vercel.app)**
+
 The uploaded final report describes the immutable submitted commit [`626568edf27b836364b1c4f2908e9333836e908f`](https://github.com/muhairism/maison-property-manager/tree/626568edf27b836364b1c4f2908e9333836e908f). Check out that commit to reproduce the submission exactly. The later cloud extension uses the same property-management rules with Neon PostgreSQL, Vercel containers and cloud AI through a private n8n service. It is additional work after the report was submitted; it is not evidence that the submitted report evaluated a cloud deployment.
 
 The local setup below remains supported. Cloud setup, controls, costs and its separate verification record are documented in [docs/cloud-deployment.md](docs/cloud-deployment.md).
