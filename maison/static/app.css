@@ -1254,3 +1254,90 @@ form {
 [hidden] {
   display: none !important;
 }
+
+/* Readable controls and clear request actions on desktop and touch screens. */
+.button {
+  font-size: 14px;
+  min-height: 44px;
+}
+.button.small {
+  font-size: 12px;
+  min-height: 38px;
+}
+td,
+td strong {
+  font-size: 13px;
+}
+td small,
+.status {
+  font-size: 11px;
+}
+.field label {
+  font-size: 13px;
+}
+.request-flow {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 22px;
+  color: #666;
+  font-size: 13px;
+}
+.request-flow span {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+.ai-layout {
+  max-width: 820px;
+}
+.ai-layout textarea {
+  min-height: 130px;
+}
+.ai-layout .panel {
+  margin-bottom: 20px;
+}
+.ai-result {
+  padding: 24px;
+  line-height: 1.6;
+}
+.ai-result p {
+  white-space: pre-wrap;
+  font-size: 15px;
+}
+.ai-examples {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.ai-examples button {
+  white-space: normal;
+  text-align: left;
+}
+.ai-footnote {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: 14px 0 0;
+}
+.ai-error {
+  color: #a73522;
+}
+@media (max-width: 760px) {
+  .nav-button {
+    font-size: 12px;
+    min-height: 44px;
+  }
+  .button {
+    font-size: 13px;
+  }
+  .metric .value {
+    font-size: 24px;
+  }
+  .collection-label {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}

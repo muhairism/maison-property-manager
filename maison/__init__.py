@@ -5,7 +5,7 @@ from datetime import date
 import json, os, sqlite3, csv, io
 from flask import Flask, request, jsonify, Response
 from werkzeug.exceptions import HTTPException
-from . import db, service
+from . import db, service, assistant
 from .domain import DomainError, iso_date
 
 
@@ -23,6 +23,12 @@ def create_app(test_config=None):
         ),
         AS_OF=os.environ.get(
             "MAISON_AS_OF", settings.get("as_of", date.today().isoformat())
+        ),
+        N8N_WEBHOOK=os.environ.get(
+            "MAISON_N8N_WEBHOOK",
+            settings.get(
+                "n8n_webhook", "http://127.0.0.1:5678/webhook/maison-assistant"
+            ),
         ),
         MAX_CONTENT_LENGTH=64 * 1024,
     )
@@ -99,6 +105,10 @@ def create_app(test_config=None):
             view_func=create,
             methods=["POST"],
         )
+
+    @app.post("/api/assistant")
+    def ai_assistant():
+        return jsonify(assistant.respond(request.get_json(), app.config["AS_OF"]))
 
     @app.post("/api/payments")
     def pay():

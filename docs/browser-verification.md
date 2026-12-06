@@ -22,3 +22,20 @@ Executed using the real Waitress server and SQLite database in the in-app browse
 Screenshots: `screenshots/overview.png` (AED seeded portfolio), `screenshots/mobile.png` (390 × 844). Full tenant/payment/maintenance interaction was exercised before the final currency-only refactor; AED API tests and display checks were rerun afterwards. This distinction prevents overstating the exact UI regression coverage.
 
 Limits: one browser engine, two viewports, no screen-reader certification, no real tenant data, no multi-user or penetration test, no measured human task completion time. Keyboard/focus inspection was limited; a complete accessibility audit remains future work.
+
+## UAE and local AI revision
+
+The revised real Waitress preview ran separately on port 5056 with a disposable copy of `fictional-uae-v2`. Source and canonical seed were kept separate from browser-created tickets.
+
+| Additional check | Observed outcome |
+|---|---|
+| UAE overview and property directory | Dubai/JVC, Abu Dhabi/Reem, Sharjah/Majaz; AED 50,300 charges, 40,900 collected, 9,400 overdue |
+| Report issue from vacant Maison JVC unit 04 | Unit preselected; request saved with no tenant; Maintenance queue confirmation |
+| Local AI: unconfirmed rent transfer, Maison Majaz unit 02 | Real n8n/Ollama returned a Payment issue draft for Accounts; initial 1.5B misrouting was corrected with a revised prompt and 3B model |
+| Review AI request | Unit, current tenant, category, priority and original description populated an editable form; no submission before review |
+| Create reviewed request | New request #007 appeared Open in the Accounts-filtered queue; success confirmation visible |
+| Inspect Manon Petit's ledger after submission | AED 5,000 balance and AED 0 paid unchanged |
+| Mobile AI page, 390 × 844 viewport | All input/actions visible through normal page scrolling; document width 390 px, no page-level horizontal overflow |
+| Browser error/warning log | No captured warnings/errors in the revised inspected session |
+
+Current screenshots: `overview.png` is the canonical UAE seed, `assistant.png` shows a real payment draft, `accounts-queue.png` shows its reviewed submission, and `mobile.png` shows the revised AI form. The AI and queue screenshots include the two browser-created test requests (six open in total after both submissions); these are deliberately absent from the canonical four-open-request sample. The original interaction table above documents the earlier version and is not presented as a complete rerun of every screen.

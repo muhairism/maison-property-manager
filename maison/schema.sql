@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS payments (
  reference TEXT NOT NULL UNIQUE
 );
 CREATE TABLE IF NOT EXISTS tickets (
- id INTEGER PRIMARY KEY, unit_id INTEGER NOT NULL REFERENCES units(id), tenant_id INTEGER NOT NULL REFERENCES tenants(id),
+ id INTEGER PRIMARY KEY, unit_id INTEGER NOT NULL REFERENCES units(id), tenant_id INTEGER REFERENCES tenants(id),
  title TEXT NOT NULL, description TEXT NOT NULL, category TEXT NOT NULL,
  priority TEXT NOT NULL CHECK(priority IN ('normal','high','urgent')),
  status TEXT NOT NULL CHECK(status IN ('open','in_progress','resolved')),

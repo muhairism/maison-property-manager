@@ -1,4 +1,4 @@
-"""Rebuild the small, explicitly fictional v1 demonstration dataset."""
+"""Rebuild the small, explicitly fictional UAE v2 demonstration dataset."""
 
 import json
 from pathlib import Path
@@ -27,24 +27,24 @@ names = [
     "Louis Garnier",
 ]
 rents = [
-    125000,
-    145000,
-    110000,
-    165000,
-    98000,
-    120000,
-    135000,
-    150000,
-    115000,
-    130000,
-    105000,
-    140000,
+    650000,
+    900000,
+    600000,
+    1250000,
+    700000,
+    950000,
+    680000,
+    1300000,
+    350000,
+    500000,
+    380000,
+    650000,
 ]
 for i, (name, city, address) in enumerate(
     [
-        ("Maison Voltaire", "Paris", "12 Rue des Fleurs"),
-        ("Résidence des Lilas", "Lyon", "8 Allée des Lilas"),
-        ("Atelier Saint-Martin", "Bordeaux", "24 Passage Saint-Martin"),
+        ("Maison JVC", "Dubai", "Jumeirah Village Circle"),
+        ("Maison Reem", "Abu Dhabi", "Al Reem Island"),
+        ("Maison Majaz", "Sharjah", "Al Majaz"),
     ],
     1,
 ):
@@ -84,12 +84,12 @@ for i, name in enumerate(names, 1):
         )
     )
 for i, amount in [
-    (1, 125000),
-    (2, 145000),
-    (3, 50000),
-    (4, 98000),
-    (5, 120000),
-    (6, 115000),
+    (1, 650000),
+    (2, 900000),
+    (3, 540000),
+    (4, 700000),
+    (5, 950000),
+    (6, 350000),
 ]:
     data["payments"].append(
         dict(
@@ -112,9 +112,9 @@ for i, (tenant, title, detail, category, priority, status) in enumerate(
         ),
         (
             5,
-            "Heating not warming the living room",
-            "The living room radiator remains cold. Other rooms are warm.",
-            "heating",
+            "Air conditioning not cooling the living room",
+            "The AC is running but the living room is not cooling. Please inspect the unit.",
+            "air_conditioning",
             "urgent",
             "in_progress",
         ),
@@ -133,6 +133,14 @@ for i, (tenant, title, detail, category, priority, status) in enumerate(
             "general",
             "normal",
             "resolved",
+        ),
+        (
+            7,
+            "Rent transfer awaiting confirmation",
+            "The resident reported a bank transfer. Confirm its reference before recording a payment; the balance is unchanged.",
+            "payment",
+            "normal",
+            "open",
         ),
     ],
     1,
@@ -166,7 +174,7 @@ for i, (tenant, title, detail, category, priority, status) in enumerate(
     )
 data["events"].append(
     dict(
-        id=5,
+        id=6,
         entity="payment",
         entity_id=6,
         action="recorded",

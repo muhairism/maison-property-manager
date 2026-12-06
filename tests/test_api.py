@@ -15,11 +15,11 @@ def test_seeded_metrics_match_hand_calculated_totals(client):
         units=12,
         occupied=8,
         occupancy_pct=66.7,
-        rent_due_minor=948000,
-        collected_minor=653000,
-        collection_pct=68.9,
-        overdue_minor=295000,
-        open_tickets=3,
+        rent_due_minor=5030000,
+        collected_minor=4090000,
+        collection_pct=81.3,
+        overdue_minor=940000,
+        open_tickets=4,
     )
 
 
@@ -55,7 +55,7 @@ def test_invalid_tenant_and_duplicate_email(post, client):
 def test_create_property_and_unit(post, client):
     p = post(
         "properties",
-        {"name": "Maison Test", "address": "1 Fictional Road", "city": "Paris"},
+        {"name": "Maison Test", "address": "1 Fictional Road", "city": "Dubai"},
     )
     assert p.status_code == 201
     data = {
@@ -381,9 +381,9 @@ def test_full_journey_and_persistence_across_app_restart(app, post, client):
         {
             "unit_id": 4,
             "tenant_id": tid,
-            "title": "Radiator repair",
-            "description": "Radiator is cold.",
-            "category": "heating",
+            "title": "AC repair",
+            "description": "AC is not cooling.",
+            "category": "air_conditioning",
             "priority": "high",
         },
     ).json["id"]
@@ -393,7 +393,10 @@ def test_full_journey_and_persistence_across_app_restart(app, post, client):
     assert (
         post(
             f"tickets/{ticket}",
-            {"status": "resolved", "resolution": "Replaced valve and verified heat."},
+            {
+                "status": "resolved",
+                "resolution": "Cleaned the filter and verified cooling.",
+            },
             "patch",
         ).status_code
         == 200

@@ -37,7 +37,7 @@ def scaled_fixture(count):
             id=1,
             name="Fictional scale portfolio",
             address="Example address",
-            city="Paris",
+            city="Dubai",
         )
     ]
     for key in range(1, count + 1):
@@ -133,11 +133,11 @@ def main():
             "units": 12,
             "occupied": 8,
             "occupancy_pct": 66.7,
-            "rent_due_minor": 948000,
-            "collected_minor": 653000,
-            "collection_pct": 68.9,
-            "overdue_minor": 295000,
-            "open_tickets": 3,
+            "rent_due_minor": 5030000,
+            "collected_minor": 4090000,
+            "collection_pct": 81.3,
+            "overdue_minor": 940000,
+            "open_tickets": 4,
         }
         assert measurements["sample"]["metrics"] == expected, (
             "Sample ledger differs from independent oracle"
@@ -171,7 +171,7 @@ def main():
         "platform": platform.platform(),
         "method": "Flask test client; real temporary SQLite; sequential requests; excludes network and browser rendering",
         "settings": settings,
-        "data_version": "fictional-v1",
+        "data_version": "fictional-uae-v2",
         "ledger_oracle_passed": True,
         "measurements": measurements,
         "source_sha256": fingerprints,

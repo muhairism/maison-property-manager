@@ -56,6 +56,8 @@ def main():
         boldItalic="TNR-BoldItalic",
     )
     results = json.loads((ROOT / "results/evaluation.json").read_text())
+    ai = json.loads((ROOT / "results/ai-evaluation.json").read_text())
+    baseline = json.loads((ROOT / "results/ai-development-baseline.json").read_text())
     coverage = json.loads((ROOT / "results/coverage.json").read_text())["totals"]
     suite = ET.parse(ROOT / "results/tests.xml").getroot().find("testsuite")
     count = int(suite.attrib["tests"])
@@ -169,159 +171,159 @@ def main():
         story.append(t)
 
     def architecture():
-        d = Drawing(width, 105)
+        d = Drawing(width, 134)
         blocks = [
-            (0, 83, "Browser", "HTML, CSS, JS"),
-            (123, 83, "HTTP interface", "Flask + Waitress"),
-            (246, 83, "Use cases", "Services + domain rules"),
-            (369, 83, "Persistence", "SQLite + audit events"),
+            (0, 76, "Browser", "HTML / CSS / JS"),
+            (123, 76, "Flask + Waitress", "Validate / use cases"),
+            (246, 76, "SQLite", "Records / audit"),
+            (123, 10, "n8n workflow", "Webhook / HTTP"),
+            (300, 10, "Local Ollama", "Qwen2.5 3B"),
         ]
-        bw = 84
         for x, y, title, detail in blocks:
             d.add(
                 Rect(
                     x,
-                    36,
-                    bw,
-                    52,
-                    fillColor=colors.HexColor("#F7F7F7"),
-                    strokeColor=colors.HexColor("#777777"),
+                    y,
+                    108,
+                    42,
+                    fillColor=colors.HexColor("#F4F4F4"),
+                    strokeColor=colors.gray,
                     strokeWidth=0.5,
                 )
             )
             d.add(
                 String(
-                    x + bw / 2,
-                    68,
+                    x + 54,
+                    y + 27,
                     title,
                     fontName="TNR-Bold",
                     fontSize=10,
                     textAnchor="middle",
                 )
             )
-            words = detail.split(" / ") if " / " in detail else detail.split(" + ")
-            for i, word in enumerate(words):
-                d.add(
-                    String(
-                        x + bw / 2,
-                        54 - i * 10,
-                        word,
-                        fontName="TNR",
-                        fontSize=10,
-                        textAnchor="middle",
-                    )
-                )
-        for start, end in [(84, 123), (207, 246), (330, 369)]:
-            d.add(Line(start + 3, 62, end - 5, 62, strokeWidth=0.8))
             d.add(
-                Polygon(
-                    [end - 5, 62, end - 11, 65, end - 11, 59], fillColor=colors.black
+                String(
+                    x + 54,
+                    y + 12,
+                    detail,
+                    fontName="TNR",
+                    fontSize=10,
+                    textAnchor="middle",
                 )
             )
+        for x1, y1, x2, y2 in [
+            (108, 97, 123, 97),
+            (231, 97, 246, 97),
+            (177, 76, 177, 52),
+            (231, 31, 300, 31),
+        ]:
+            d.add(Line(x1, y1, x2, y2, strokeWidth=0.8))
+        d.add(String(4, 51, "Review before", fontName="TNR", fontSize=10))
+        d.add(String(4, 38, "request submission", fontName="TNR", fontSize=10))
         d.add(
             String(
-                width / 2,
-                15,
-                "JSON / CSV responses return to the same-origin browser; data stays on this computer.",
+                250,
+                61,
+                "Validated AI output returns to Flask",
                 fontName="TNR",
                 fontSize=10,
-                textAnchor="middle",
             )
         )
         story.append(d)
         p(
-            "Figure 1. Implemented component responsibilities and request flow.",
+            "Figure 1. Local components. Only ordinary validated use cases write to SQLite.",
             "caption",
         )
 
-    # Main report, page 1.
-    p("Maison: Property and Tenant Management", "title")
+    # Four main pages; supplementary material starts after page 4.
+    p("Maison: UAE Property and Tenant Management", "title")
     p("Individual project | GitHub: muhairism", "author")
     heading("Abstract")
     p(
-        f"Maison is a local workspace for managing properties, tenants, rent and maintenance. It combines an orange-and-black browser interface with Python, Flask and SQLite. The system prevents overlapping leases and overpayments, accepts partial payments, and records maintenance progress with an audit history. All amounts use AED and exact integer fils. Evaluation includes {count} passing automated tests, an application-restart journey, browser checks and deterministic ledger comparisons. At 1,000 fictional units, the measured snapshot p95 was {p95[2]:.3f} ms through the local test client. The result is a reproducible single-manager application; shared deployment and real-user effectiveness remain unevaluated."
+        f"Maison is a local workspace for properties, tenants, AED rent payments and unit issues. A Flask/SQLite application preserves linked records and exact balances; an orange-and-black interface guides daily work. A local language model, orchestrated by n8n, prepares requests for human review and routes submitted issues to Accounts or Maintenance. Evaluation includes {count} passing automated tests, independent ledger comparisons, browser checks and a real AI workflow smoke set. Snapshot p95 at 1,000 fictional units was {p95[2]:.3f} ms. The result is a reproducible single-manager prototype; commercial effectiveness and shared deployment remain unevaluated."
     )
     heading("1. Motivation and objectives")
     p(
-        "A small property manager needs to connect residents, lease dates, payments and repair requests without losing the relationship between them. Separate notes and spreadsheets make it easy to enter a payment twice, overlook a remaining balance or lose the reason a repair was marked complete. Maison provides one operational view and validates these changes before saving them."
+        "A small property manager needs to connect residents, lease dates, payments and service requests. Separate notes can cause duplicate payments, missed balances and lost repair outcomes. Maison gives one trusted manager a linked workspace and validates changes before saving them. The sample uses fictional buildings in Dubai, Abu Dhabi and Sharjah, with French-named fictional tenants and illustrative AED rents."
     )
     p(
-        "The intended user is one trusted manager using a local computer. Objectives are to maintain linked records, calculate exact rent balances, guide maintenance from intake to resolution, preserve changes after restarting, and make installation and evaluation repeatable. Success requires exact agreement with ledger oracles, rejection of invalid state changes and a complete saved workflow. A local response-time budget is evaluated separately; no measured productivity improvement is claimed."
+        "Objectives are to maintain linked records, calculate exact balances, handle occupied- and vacant-unit service work, track payment issues separately from payments, preserve audit history, and make setup repeatable. The assistant should reduce intake effort by drafting a request; it must not alter the ledger or submit work without review. Success is assessed through explicit behavioral checks, arithmetic oracles and a bounded AI smoke set, not a claimed productivity gain."
     )
     heading("2. Architecture and implementation")
     p(
-        "The browser submits same-origin JSON requests to thin Flask routes. Service functions coordinate the use cases, domain functions validate values and transitions, and SQLite stores linked records. Waitress serves the application on loopback. Figure 1 shows this boundary: the server, rather than the browser, enforces correctness."
+        "The browser sends same-origin JSON to thin Flask routes. Service functions enforce domain rules and commit linked records to SQLite. Waitress serves the app on loopback. AI requests follow a separate local n8n/Ollama path and return to server validation. Figure 1 separates inference from authoritative data and writes."
     )
     architecture()
     story.append(PageBreak())
 
-    # Main report, page 2.
     sub("Design choices and data integrity")
     p(
-        "The application factory supports independent configurations and temporary test databases. Properties contain units; tenants and units are joined by dated leases. Each lease can have monthly charges, and each charge can have several payments. A maintenance request links a resident and unit. This separation avoids treating a tenant profile, lease, payment and repair as the same record."
+        "Properties contain units; dated leases link tenants to units. Monthly charges belong to leases and can receive several payments. Service/payment tickets link to units, with an optional tenant for vacant-unit work. A preserving migration upgrades earlier ticket records. Separating these entities avoids treating a resident, lease, payment and issue as the same record."
     )
     p(
-        "SQLite removes the need to install a separate database server. Foreign keys, unique constraints and parameterized queries protect the relational data. Every mutation starts a write transaction before checking its invariant, then saves both the change and its audit event. This prevents two simultaneous payments from both consuming the same remaining balance. The trade-off is serialized writes, appropriate to the local scope rather than proof of multi-user scalability."
+        "SQLite avoids a separate database service for the core application. Foreign keys, unique constraints and parameterized queries protect records. Each mutation takes a write lock before checking its invariant, then saves the change and audit event in one transaction. This prevents simultaneous payments from consuming the same remaining balance. Serialized writes are a deliberate local-use trade-off."
     )
     p(
-        "Money is parsed as decimal input and stored as integer fils, so a 0.01 AED difference is checked exactly. Lease dates are inclusive; a new lease may start the following day. One charge is allowed per lease and month. Identical payment-reference retries reuse the existing record; a different payload with that reference is rejected. Maintenance follows open, in progress and resolved states, requires a resolution, and can be reopened while retaining the previous outcome in the audit log."
+        "Amounts are parsed as decimal input and stored as integer fils. Inclusive lease dates cannot overlap; one charge is allowed per lease/month. Identical payment-reference retries reuse the existing record; conflicting retries and overpayments fail. Requests progress from open to in progress to resolved, require a written resolution, and can reopen with earlier outcomes retained in the audit history."
     )
-    sub("Interface and changes from the initial idea")
+    sub("AI workflow and interface decisions")
     p(
-        "The six views cover overview, properties, tenants and leases, rent and payments, maintenance, and activity. Search, filters, labeled forms, error messages and responsive tables support the main workflow. The earlier front-desk idea became linked property-maintenance intake rather than an AI classifier. No formal real-estate proposal was supplied; the implemented scope follows the user brief. AED replaced the initial euro display at the user's request. No prior private project code was copied."
+        "Seven views cover overview, properties, tenants/leases, rent/payments, requests, AI intake and activity. A unit offers direct Report issue and Ask AI actions. n8n's webhook invokes local Qwen2.5 3B through Ollama. Flask accepts only five allowed actions and validated category/priority fields. Balance and status answers use database records; a request draft preserves the original message. The manager reviews/edits and submits through the ordinary validated form. Payment issues enter Accounts; other services enter Maintenance. These are local queues, with no external notifications."
+    )
+    p(
+        "The initial front-desk idea became property-specific intake. Later explicit additions were UAE locations, AED, payment support and local AI through n8n. No formal real-estate proposal was supplied and no private project source was copied. Direct forms work if AI services fail. The model may misunderstand a request, so draft review is essential."
     )
     heading("3. Testing, evaluation and results")
     p(
-        "Requirements and acceptance criteria are recorded in docs/requirements.md before the benchmark results. Pytest exercises pure validators, real SQLite-backed API requests, concurrent writes, rollback, persistence and CLI behavior. A complete API journey creates a tenant, lease, charge, payment and repair, resolves the repair, then starts another application instance on the same database and compares the saved state. Browser checks additionally exercised intake, search, validation feedback, payment and resolution screens."
+        "Pytest covers validators, real SQLite API requests, concurrency, rollback, migrations, restarts, CLI behavior and mocked AI transport failures. Complete journeys create linked records and resolve requests; another checks AI draft review, submission and persistence. Separate browser checks use the real server, n8n and model. Acceptance rules and their evidence are mapped in docs/requirements.md."
     )
     story.append(PageBreak())
 
-    # Main report, page 3.
     sub("Functional results and relevant comparisons")
     p(
-        f"All {count} automated tests passed with no failures or skips. Coverage measured {coverage['covered_lines']}/{coverage['num_statements']} core Python statements and {coverage['covered_branches']}/{coverage['num_branches']} branches ({coverage['percent_covered']:.2f}% combined). The denominator excludes the CLI entry point and JavaScript; CLI subprocess tests and the recorded browser checks provide separate evidence. Coverage describes exercised paths, not proof that all defects are absent."
+        f"All {count} tests passed without failures or skips. Coverage measured {coverage['covered_lines']}/{coverage['num_statements']} core Python statements and {coverage['covered_branches']}/{coverage['num_branches']} branches ({coverage['percent_covered']:.2f}% combined). CLI and JavaScript are outside that denominator; CLI subprocess tests and browser checks provide separate evidence. Coverage is not proof of defect absence."
     )
     table(
         ["Check", "Expected outcome", "Observed"],
         [
             (
-                "Seed ledger, 12 units",
-                "AED 9,480 charged; 6,530 paid; 2,950 overdue",
+                "UAE sample ledger",
+                "AED 50,300 charged; 40,900 paid; 9,400 overdue",
                 "Exact match",
             ),
             (
-                "Derived portfolio metrics",
-                "8/12 occupied (66.7%); collection 68.9%; 3 open requests",
+                "Portfolio metrics",
+                "8/12 occupied (66.7%); collection 81.3%; 4 open issues",
                 "Exact match",
             ),
             (
-                "Concurrent payment conflict",
-                "Two AED 400 attempts against AED 600 balance: only one accepted",
-                "201 and 409; AED 200 remains",
+                "Concurrent payments",
+                "Two AED 400 attempts against AED 600 balance: one accepted",
+                "201 + 409; AED 200 remains",
             ),
             (
-                "Invalid or repeated operations",
-                "Overpayment, overlap and invalid transitions rejected; identical payment retry stored once",
+                "Issue and AI boundaries",
+                "Draft does not write; submitted payment issue leaves ledger unchanged; vacant-unit service accepted",
                 "Passed",
             ),
             (
-                "Complete workflow and restart",
-                "Saved links, balances and resolution survive new application instance",
+                "Restart and migration",
+                "Links, balances, tickets and audit history retained",
                 "Passed",
             ),
         ],
         [109, 245, width - 354],
     )
     p(
-        "Table 1. Comparisons use independently specified expected behavior and arithmetic.",
+        "Table 1. Independently specified arithmetic and behavioral expectations.",
         "caption",
     )
     p(
-        "The sample totals were checked against an independent arithmetic oracle, not another application function. Scale fixtures use AED 1,000 charged and AED 500 paid per unit, making aggregate expectations explicit. An incorrect expected sample total was discovered and corrected during development. A malformed status-type failure and a hidden-dialog-button display defect were also fixed and rechecked."
+        "The sample oracle sums recorded charges and payments independently of the application. Scale fixtures use AED 1,000 charged and AED 500 paid per unit. Comparisons therefore have exact expected outcomes rather than an invented accuracy baseline. Tests also reject invalid transitions, malformed inputs, untrusted model fields and conflicting payment retries; AI outage tests confirm that manual intake still works."
     )
-    sub("Performance method and limits")
+    sub("Snapshot performance")
     p(
-        "Each workload uses a fresh SQLite file, ten warmup requests and 100 measured sequential snapshot requests. The engineering criterion is p95 below 200 ms, reserving room for rendering in an approximately one-second interaction. This budget was selected before the benchmark; it is not a validated usability threshold. Measurements use Flask's test client and exclude network latency, browser rendering and concurrent users."
+        "Each fresh SQLite workload receives ten warmups and 100 measured sequential requests. The preselected engineering target is p95 below 200 ms, reserving room for rendering in an approximately one-second interaction. It is not a validated usability threshold. Flask test-client timings exclude browser rendering, network overhead and concurrent users; AI latency is measured separately."
     )
     table(
         ["Units / invoices", "Median (ms)", "p95 (ms)", "Under 200 ms"],
@@ -337,19 +339,21 @@ def main():
         [155, 90, 90, width - 335],
     )
     p(
-        "Table 2. One local run on Apple M5 Pro, 24 GiB RAM, macOS 26.5.1, Python 3.12.14. Raw timings and source fingerprints are committed.",
+        "Table 2. Apple M5 Pro, 24 GiB RAM, macOS 26.5.1, Python 3.12.14. Raw timings, configuration and source fingerprints are committed.",
         "caption",
     )
     story.append(PageBreak())
 
-    # Main report, page 4.
-    sub("Evaluation boundaries")
+    sub("AI evaluation and limits")
     p(
-        "The browser check covered one engine at desktop and 390-pixel mobile width; the inspected mobile page had no document-level horizontal overflow. It is not a screen-reader certification or human usability study. Synthetic data do not establish commercial effectiveness, legal compliance or real rental-market behavior. The full-snapshot API and latest-50-event display limit scaling and historical exploration. Shared deployment needs authentication, permissions, backup operations and additional load/security testing. Refunds, deposits, prorating and automatic billing are outside this version."
+        f"The real Flask → n8n → Ollama path met {ai['passed']}/{ai['total']} predefined smoke expectations, with no database writes from AI replies. Median latency was {ai['median_seconds']:.2f} s (maximum {ai['max_seconds']:.2f} s). The initial 1.5B model/prompt met {baseline['passed']}/{baseline['total']}; routing errors prompted a clearer prompt and a 3B model. Because both changed and the same author-written cases were rerun, this is a development comparison, not held-out accuracy or evidence of which change caused the improvement."
+    )
+    p(
+        "Checks cover one browser engine at desktop/mobile sizes, not a human usability study or accessibility certification. Synthetic UAE rents do not establish market validity. The model can misunderstand unseen requests. Full snapshots and a latest-50-event display limit scale/history exploration. Shared operation needs authentication and permissions; refunds, deposits, legal notices, automatic billing and bank integration are outside scope."
     )
     heading("4. Deliverables, setup and use")
     p(
-        "The deliverable is this PDF with appendices and the public repository below. The repository contains source code, tests, the README, locked dependencies, configuration examples, fictional input, evaluation configuration/scripts and measured results. It excludes virtual environments, caches, local databases and credentials. The exact submitted version is the immutable commit shown here:"
+        "This PDF and the public repository deliver source, tests, README, locked dependencies, configuration, sample input, n8n workflow, model version, evaluation scripts and actual results. The submitted version is the exact immutable commit below:"
     )
     p(f'<link href="{REPO}" color="#0000CC">{REPO}</link>')
     p(
@@ -357,25 +361,25 @@ def main():
         "code",
     )
     p(
-        "Clone the repository and check out that commit. The tested setup uses Python 3.12.14 and uv 0.13.0 on macOS 26.5.1. From the repository directory, run the three commands below, then open http://127.0.0.1:5055. The README supplies exact installation, configuration, troubleshooting, testing and evaluation commands, the hardware context and contribution disclosure."
+        "Check out that commit. The tested core uses Python 3.12.14 and uv 0.13.0 on macOS 26.5.1. Run the commands below and open http://127.0.0.1:5055. The README supplies exact installation, configuration, test and evaluation commands, contributions and troubleshooting."
     )
     p(
         "uv sync --locked<br/>uv run --locked python -m maison seed<br/>uv run --locked python -m maison serve",
         "code",
     )
     p(
-        "The first run loads fictional-v1 sample data. The default reporting date, 2026-12-06, keeps occupancy and overdue results reproducible; it can be changed in a local configuration copy. Add a tenant and lease, create a rent charge, record a payment with a unique reference, and move a maintenance request through its statuses. The database persists across restarts. No GPU, paid API, external model or external dataset is required. Internet access is needed only for initial downloads; this version has no authentication and is restricted to local use."
+        "For AI, follow the README's Docker Compose, model pull, n8n import and publication commands. Tested services are n8n 3.4.4 and Ollama 0.40.21; image digests and model digest are recorded. No paid API/key or GPU is required; initial downloads require internet. Services and data stay local after setup. The fictional-uae-v2 sample fixes reporting at 2026-12-06. Add records, record verified payments, or review/submit an AI draft. Databases, models, environments and secrets are excluded from Git."
     )
     heading("5. Conclusion")
     p(
-        "Maison delivers a working, bounded property-management workflow with exact AED balances, guarded lease and payment operations, and traceable maintenance resolution. Automated behavioral checks, restart verification and independent ledger comparisons support the core correctness claims; the measured local API timings met the declared budget at all three tested sizes. The main contribution is a maintainable, reproducible implementation of these requirements. Future work should prioritize real-user evaluation, broader accessibility checks, paginated history and secure multi-user operation before adding further features."
+        "Maison implements linked UAE property operations, exact AED accounting and reviewable local AI intake. Tests and independent oracles support core behavior; the limited AI smoke set identifies practical routing improvements without a general accuracy claim. The delivered scope is a reproducible local application. Real-user evaluation, broader accessibility checks and secure multi-user operation are the next priorities."
     )
     story.append(PageBreak())
 
     # Supplementary material, excluded from main-report limit.
     heading("Appendix A. Interface evidence")
     p(
-        "The screenshot shows the seeded AED portfolio used for the sample oracle. All tenants, addresses and values are fictional. The orange-and-black design separates navigation, portfolio metrics, action queues, rent collection and recent activity."
+        "The screenshot shows the seeded AED portfolio used for the sample oracle. Buildings, tenants and rents are fictional; the three locality names are real UAE places. The orange-and-black design separates navigation, portfolio metrics, action queues, rent collection and recent activity."
     )
     image = Image(str(ROOT / "docs/screenshots/overview.png"))
     ratio = image.imageHeight / image.imageWidth
@@ -383,11 +387,11 @@ def main():
     image.drawHeight = width * ratio
     story.append(image)
     p(
-        "Figure A1. Maison overview with the reporting date fixed at 6 December 2026.",
+        "Figure A1. Fictional UAE portfolio, reporting date 6 December 2026.",
         "caption",
     )
     p(
-        "The browser journey created a tenant and lease, added a charge, rejected an overpayment, accepted a corrected payment, and opened, progressed and resolved a repair. Following the AED refactor, the automated suite and currency displays were rechecked. The repository records this distinction and the limited accessibility checks rather than claiming complete browser automation."
+        "The browser journey created a tenant and lease, added a charge, rejected an overpayment, accepted a corrected payment, and opened, progressed and resolved a repair. The UAE revision separately checked real AI draft review/submission, the Accounts queue, unchanged ledger values, vacant-unit service and mobile layout. The repository records this distinction and the limited accessibility checks rather than claiming complete browser automation."
     )
     story.append(PageBreak())
     heading("Appendix B. Reproduction and evidence map")
@@ -396,7 +400,7 @@ def main():
         [
             (
                 "Requirements and decisions",
-                "docs/requirements.md: acceptance criteria R1-R9, assumptions, interfaces and design trade-offs",
+                "docs/requirements.md: acceptance criteria R1-R11, assumptions, interfaces and design trade-offs",
             ),
             (
                 "Automated suite",
@@ -420,14 +424,14 @@ def main():
             ),
             (
                 "Dependencies and data",
-                "pyproject.toml and uv.lock; data/sample.json fictional-v1; scripts/make_sample.py regenerates it",
+                "pyproject.toml and uv.lock; data/sample.json fictional-uae-v2; scripts/make_sample.py regenerates it",
             ),
         ],
         [133, width - 133],
     )
     sub("Independent seed arithmetic")
     p(
-        "Monthly charges in AED: 1,250 + 1,450 + 1,100 + 980 + 1,200 + 1,150 + 1,300 + 1,050 = 9,480. Recorded payments: 1,250 + 1,450 + 500 + 980 + 1,200 + 1,150 = 6,530. Remaining balances: 600 + 1,300 + 1,050 = 2,950. Collection is 6,530 / 9,480 = 68.9% after rounding to one decimal place. Occupancy is 8 / 12 = 66.7%. All unpaid sample charges are due before the reporting date."
+        "Monthly charges in AED: 6,500 + 9,000 + 6,000 + 7,000 + 9,500 + 3,500 + 5,000 + 3,800 = 50,300. Recorded payments: 6,500 + 9,000 + 5,400 + 7,000 + 9,500 + 3,500 = 40,900. Remaining balances: 600 + 5,000 + 3,800 = 9,400. Collection is 40,900 / 50,300 = 81.3% after rounding to one decimal place. Occupancy is 8 / 12 = 66.7%. All unpaid sample charges are due before the reporting date."
     )
     sub("Authorship and assistance")
     p(
@@ -453,6 +457,32 @@ def main():
         p(
             f'<link href="{url}" color="#0000CC">{title}</link>. Accessed 6 December 2026.'
         )
+
+    story.append(PageBreak())
+    heading("Appendix C. Local AI evidence")
+    p(
+        "The workflow export is workflows/maison-assistant.json. Model settings are centralized in maison/ai-config.json; the downloaded model digest is recorded in workflows/model-version.json. The development baseline and final smoke outputs retain individual inputs, expected/observed actions and timings. These are small engineering checks, not a representative tenant-language benchmark."
+    )
+    table(
+        ["Scenario", "Expected behavior met"],
+        [
+            (
+                c["input"]["message"],
+                "Yes"
+                if c["expected_behavior_met"] and c["no_database_write"]
+                else "No",
+            )
+            for c in ai["cases"]
+        ],
+        [width - 90, 90],
+    )
+    p(
+        "Table C1. Real local workflow cases; prompts and outputs are available in results/ai-evaluation.json.",
+        "caption",
+    )
+    p(
+        "UAE locality references and the distinction between real geography and synthetic portfolio values are in docs/data-provenance.md. n8n CLI documentation and the Ollama chat API are linked in docs/ai-workflow.md. Model/image downloads are excluded from the PDF and Git, keeping the submission small."
+    )
 
     target = Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)

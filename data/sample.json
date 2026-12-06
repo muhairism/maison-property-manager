@@ -2,21 +2,21 @@
   "properties": [
     {
       "id": 1,
-      "name": "Maison Voltaire",
-      "city": "Paris",
-      "address": "12 Rue des Fleurs"
+      "name": "Maison JVC",
+      "city": "Dubai",
+      "address": "Jumeirah Village Circle"
     },
     {
       "id": 2,
-      "name": "Résidence des Lilas",
-      "city": "Lyon",
-      "address": "8 Allée des Lilas"
+      "name": "Maison Reem",
+      "city": "Abu Dhabi",
+      "address": "Al Reem Island"
     },
     {
       "id": 3,
-      "name": "Atelier Saint-Martin",
-      "city": "Bordeaux",
-      "address": "24 Passage Saint-Martin"
+      "name": "Maison Majaz",
+      "city": "Sharjah",
+      "address": "Al Majaz"
     }
   ],
   "units": [
@@ -25,84 +25,84 @@
       "property_id": 1,
       "label": "01",
       "bedrooms": 1,
-      "rent_minor": 125000
+      "rent_minor": 650000
     },
     {
       "id": 2,
       "property_id": 1,
       "label": "02",
       "bedrooms": 2,
-      "rent_minor": 145000
+      "rent_minor": 900000
     },
     {
       "id": 3,
       "property_id": 1,
       "label": "03",
       "bedrooms": 1,
-      "rent_minor": 110000
+      "rent_minor": 600000
     },
     {
       "id": 4,
       "property_id": 1,
       "label": "04",
       "bedrooms": 3,
-      "rent_minor": 165000
+      "rent_minor": 1250000
     },
     {
       "id": 5,
       "property_id": 2,
       "label": "01",
       "bedrooms": 1,
-      "rent_minor": 98000
+      "rent_minor": 700000
     },
     {
       "id": 6,
       "property_id": 2,
       "label": "02",
       "bedrooms": 2,
-      "rent_minor": 120000
+      "rent_minor": 950000
     },
     {
       "id": 7,
       "property_id": 2,
       "label": "03",
       "bedrooms": 1,
-      "rent_minor": 135000
+      "rent_minor": 680000
     },
     {
       "id": 8,
       "property_id": 2,
       "label": "04",
       "bedrooms": 3,
-      "rent_minor": 150000
+      "rent_minor": 1300000
     },
     {
       "id": 9,
       "property_id": 3,
       "label": "01",
       "bedrooms": 1,
-      "rent_minor": 115000
+      "rent_minor": 350000
     },
     {
       "id": 10,
       "property_id": 3,
       "label": "02",
       "bedrooms": 2,
-      "rent_minor": 130000
+      "rent_minor": 500000
     },
     {
       "id": 11,
       "property_id": 3,
       "label": "03",
       "bedrooms": 1,
-      "rent_minor": 105000
+      "rent_minor": 380000
     },
     {
       "id": 12,
       "property_id": 3,
       "label": "04",
       "bedrooms": 3,
-      "rent_minor": 140000
+      "rent_minor": 650000
     }
   ],
   "tenants": [
@@ -154,7 +154,7 @@
       "tenant_id": 1,
       "start_date": "2026-01-01",
       "end_date": "2027-06-30",
-      "rent_minor": 125000,
+      "rent_minor": 650000,
       "status": "active"
     },
     {
@@ -163,7 +163,7 @@
       "tenant_id": 2,
       "start_date": "2026-01-01",
       "end_date": "2027-06-30",
-      "rent_minor": 145000,
+      "rent_minor": 900000,
       "status": "active"
     },
     {
@@ -172,7 +172,7 @@
       "tenant_id": 3,
       "start_date": "2026-01-01",
       "end_date": "2026-12-31",
-      "rent_minor": 110000,
+      "rent_minor": 600000,
       "status": "active"
     },
     {
@@ -181,7 +181,7 @@
       "tenant_id": 4,
       "start_date": "2026-01-01",
       "end_date": "2027-06-30",
-      "rent_minor": 98000,
+      "rent_minor": 700000,
       "status": "active"
     },
     {
@@ -190,7 +190,7 @@
       "tenant_id": 5,
       "start_date": "2026-01-01",
       "end_date": "2027-06-30",
-      "rent_minor": 120000,
+      "rent_minor": 950000,
       "status": "active"
     },
     {
@@ -199,7 +199,7 @@
       "tenant_id": 6,
       "start_date": "2026-01-01",
       "end_date": "2027-06-30",
-      "rent_minor": 115000,
+      "rent_minor": 350000,
       "status": "active"
     },
     {
@@ -208,7 +208,7 @@
       "tenant_id": 7,
       "start_date": "2026-01-01",
       "end_date": "2026-12-31",
-      "rent_minor": 130000,
+      "rent_minor": 500000,
       "status": "active"
     },
     {
@@ -217,7 +217,7 @@
       "tenant_id": 8,
       "start_date": "2026-01-01",
       "end_date": "2027-06-30",
-      "rent_minor": 105000,
+      "rent_minor": 380000,
       "status": "active"
     }
   ],
@@ -227,98 +227,98 @@
       "lease_id": 1,
       "period": "2026-12",
       "due_date": "2026-12-01",
-      "amount_minor": 125000
+      "amount_minor": 650000
     },
     {
       "id": 2,
       "lease_id": 2,
       "period": "2026-12",
       "due_date": "2026-12-01",
-      "amount_minor": 145000
+      "amount_minor": 900000
     },
     {
       "id": 3,
       "lease_id": 3,
       "period": "2026-12",
       "due_date": "2026-12-01",
-      "amount_minor": 110000
+      "amount_minor": 600000
     },
     {
       "id": 4,
       "lease_id": 4,
       "period": "2026-12",
       "due_date": "2026-12-01",
-      "amount_minor": 98000
+      "amount_minor": 700000
     },
     {
       "id": 5,
       "lease_id": 5,
       "period": "2026-12",
       "due_date": "2026-12-01",
-      "amount_minor": 120000
+      "amount_minor": 950000
     },
     {
       "id": 6,
       "lease_id": 6,
       "period": "2026-12",
       "due_date": "2026-12-01",
-      "amount_minor": 115000
+      "amount_minor": 350000
     },
     {
       "id": 7,
       "lease_id": 7,
       "period": "2026-12",
       "due_date": "2026-12-01",
-      "amount_minor": 130000
+      "amount_minor": 500000
     },
     {
       "id": 8,
       "lease_id": 8,
       "period": "2026-12",
       "due_date": "2026-12-01",
-      "amount_minor": 105000
+      "amount_minor": 380000
     }
   ],
   "payments": [
     {
       "id": 1,
       "invoice_id": 1,
-      "amount_minor": 125000,
+      "amount_minor": 650000,
       "paid_date": "2026-12-02",
       "reference": "DEMO-DEC-001"
     },
     {
       "id": 2,
       "invoice_id": 2,
-      "amount_minor": 145000,
+      "amount_minor": 900000,
       "paid_date": "2026-12-02",
       "reference": "DEMO-DEC-002"
     },
     {
       "id": 3,
       "invoice_id": 3,
-      "amount_minor": 50000,
+      "amount_minor": 540000,
       "paid_date": "2026-12-02",
       "reference": "DEMO-DEC-003"
     },
     {
       "id": 4,
       "invoice_id": 4,
-      "amount_minor": 98000,
+      "amount_minor": 700000,
       "paid_date": "2026-12-02",
       "reference": "DEMO-DEC-004"
     },
     {
       "id": 5,
       "invoice_id": 5,
-      "amount_minor": 120000,
+      "amount_minor": 950000,
       "paid_date": "2026-12-02",
       "reference": "DEMO-DEC-005"
     },
     {
       "id": 6,
       "invoice_id": 6,
-      "amount_minor": 115000,
+      "amount_minor": 350000,
       "paid_date": "2026-12-02",
       "reference": "DEMO-DEC-006"
     }
@@ -341,9 +341,9 @@
       "id": 2,
       "unit_id": 6,
       "tenant_id": 5,
-      "title": "Heating not warming the living room",
-      "description": "The living room radiator remains cold. Other rooms are warm.",
-      "category": "heating",
+      "title": "Air conditioning not cooling the living room",
+      "description": "The AC is running but the living room is not cooling. Please inspect the unit.",
+      "category": "air_conditioning",
       "priority": "urgent",
       "status": "in_progress",
       "created_date": "2026-12-03",
@@ -375,6 +375,19 @@
       "created_date": "2026-12-03",
       "updated_date": "2026-12-05",
       "resolution": "Handle tightened and tested with the tenant."
+    },
+    {
+      "id": 5,
+      "unit_id": 10,
+      "tenant_id": 7,
+      "title": "Rent transfer awaiting confirmation",
+      "description": "The resident reported a bank transfer. Confirm its reference before recording a payment; the balance is unchanged.",
+      "category": "payment",
+      "priority": "normal",
+      "status": "open",
+      "created_date": "2026-12-03",
+      "updated_date": "2026-12-05",
+      "resolution": ""
     }
   ],
   "events": [
@@ -391,7 +404,7 @@
       "entity": "ticket",
       "entity_id": 2,
       "action": "in_progress",
-      "detail": "Heating not warming the living room",
+      "detail": "Air conditioning not cooling the living room",
       "occurred_at": "2026-12-05T09:00:00+00:00"
     },
     {
@@ -412,6 +425,14 @@
     },
     {
       "id": 5,
+      "entity": "ticket",
+      "entity_id": 5,
+      "action": "open",
+      "detail": "Rent transfer awaiting confirmation",
+      "occurred_at": "2026-12-05T09:00:00+00:00"
+    },
+    {
+      "id": 6,
       "entity": "payment",
       "entity_id": 6,
       "action": "recorded",

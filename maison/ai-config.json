@@ -1,0 +1,54 @@
+{
+  "model": "qwen2.5:3b",
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 220,
+    "num_ctx": 4096
+  },
+  "keep_alive": "15m",
+  "stream": false,
+  "format": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": [
+          "create_request",
+          "show_balance",
+          "show_requests",
+          "help",
+          "clarify"
+        ]
+      },
+      "category": {
+        "type": "string",
+        "enum": [
+          "general",
+          "air_conditioning",
+          "plumbing",
+          "electrical",
+          "payment"
+        ]
+      },
+      "priority": {
+        "type": "string",
+        "enum": [
+          "normal",
+          "high",
+          "urgent"
+        ]
+      },
+      "title": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "action",
+      "category",
+      "priority",
+      "title"
+    ],
+    "additionalProperties": false
+  }
+}

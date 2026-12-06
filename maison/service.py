@@ -198,7 +198,11 @@ def record_payment(data, as_of):
 
 def create_ticket(data, as_of):
     uid = identifier(data.get("unit_id"), "Unit ID")
-    tid = identifier(data.get("tenant_id"), "Tenant ID")
+    tid = (
+        identifier(data["tenant_id"], "Tenant ID")
+        if data.get("tenant_id") is not None
+        else None
+    )
     title = text(data.get("title"), "Title", 140)
     detail = text(data.get("description"), "Description", 2000)
     category = data.get("category")
@@ -206,23 +210,29 @@ def create_ticket(data, as_of):
     if not isinstance(category, str) or category not in {
         "plumbing",
         "electrical",
+        "air_conditioning",
         "heating",
         "general",
+        "payment",
     }:
-        raise DomainError("Choose a valid category.")
+        raise DomainError("Choose a valid request type.")
     if not isinstance(priority, str) or priority not in {"normal", "high", "urgent"}:
         raise DomainError("Choose a valid priority.")
+    if category == "payment" and tid is None:
+        raise DomainError("A payment issue requires the unit's current tenant.")
     with transaction() as conn:
         one(conn, "units", uid)
-        one(conn, "tenants", tid)
-        linked = conn.execute(
-            "SELECT id FROM leases WHERE unit_id=? AND tenant_id=? AND start_date<=? AND end_date>=?",
-            (uid, tid, as_of, as_of),
-        ).fetchone()
-        if not linked:
-            raise DomainError(
-                "The tenant must have a lease for this unit on the reporting date.", 409
-            )
+        if tid is not None:
+            one(conn, "tenants", tid)
+            linked = conn.execute(
+                "SELECT id FROM leases WHERE unit_id=? AND tenant_id=? AND start_date<=? AND end_date>=?",
+                (uid, tid, as_of, as_of),
+            ).fetchone()
+            if not linked:
+                raise DomainError(
+                    "The tenant must have a lease for this unit on the reporting date.",
+                    409,
+                )
         key = conn.execute(
             "INSERT INTO tickets(unit_id,tenant_id,title,description,category,priority,status,created_date,updated_date) VALUES(?,?,?,?,?,?,'open',?,?)",
             (uid, tid, title, detail, category, priority, as_of, as_of),
@@ -264,7 +274,7 @@ def snapshot(as_of):
             "SELECT l.*,t.name tenant_name,u.label unit_label,p.name property_name FROM leases l JOIN tenants t ON t.id=l.tenant_id JOIN units u ON u.id=l.unit_id JOIN properties p ON p.id=u.property_id ORDER BY l.id"
         )
         invoices = rows(
-            """SELECT i.*,t.name tenant_name,u.label unit_label,p.name property_name,
+            """SELECT i.*,l.unit_id,t.name tenant_name,u.label unit_label,p.name property_name,
            COALESCE((SELECT SUM(x.amount_minor) FROM payments x WHERE x.invoice_id=i.id AND x.paid_date<=?),0) paid_minor
            FROM invoices i JOIN leases l ON l.id=i.lease_id JOIN tenants t ON t.id=l.tenant_id
            JOIN units u ON u.id=l.unit_id JOIN properties p ON p.id=u.property_id ORDER BY i.due_date,i.id""",
@@ -278,7 +288,7 @@ def snapshot(as_of):
                 else ("overdue" if i["due_date"] < as_of else "pending")
             )
         tickets = rows(
-            'SELECT r.*,t.name tenant_name,u.label unit_label,p.name property_name FROM tickets r JOIN tenants t ON t.id=r.tenant_id JOIN units u ON u.id=r.unit_id JOIN properties p ON p.id=u.property_id ORDER BY CASE r.priority WHEN "urgent" THEN 0 WHEN "high" THEN 1 ELSE 2 END,r.id DESC'
+            'SELECT r.*,COALESCE(t.name, \'Unit service\') tenant_name,u.label unit_label,p.name property_name FROM tickets r LEFT JOIN tenants t ON t.id=r.tenant_id JOIN units u ON u.id=r.unit_id JOIN properties p ON p.id=u.property_id ORDER BY CASE r.priority WHEN "urgent" THEN 0 WHEN "high" THEN 1 ELSE 2 END,r.id DESC'
         )
         payments = rows("SELECT * FROM payments ORDER BY paid_date DESC,id DESC")
         events = rows("SELECT * FROM events ORDER BY id DESC LIMIT 50")

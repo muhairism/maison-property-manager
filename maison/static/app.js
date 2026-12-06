@@ -7,6 +7,7 @@ const state = {
   tab: "overdue",
   filter: "all",
   form: null,
+  team: "all",
 };
 const escapeHTML = (value) =>
   String(value ?? "").replace(
@@ -69,6 +70,15 @@ const matches = (item) =>
   Object.values(item).some((value) =>
     String(value).toLowerCase().includes(state.query),
   );
+const categoryLabel = (value) =>
+  ({
+    payment: "Payment issue",
+    air_conditioning: "Air conditioning",
+    heating: "Heating",
+    plumbing: "Plumbing",
+    electrical: "Electrical",
+    general: "General service",
+  })[value] || value;
 const currentLease = (unit) =>
   state.data.leases.find(
     (l) =>
@@ -97,6 +107,7 @@ function navigate(view) {
       "tenants",
       "rent",
       "maintenance",
+      "assistant",
       "activity",
     ].includes(view)
   )
@@ -174,7 +185,7 @@ function overview() {
   const open = d.tickets.filter((t) => t.status !== "resolved");
   const tabs = [
     ["overdue", "Overdue rent", overdue.length],
-    ["requests", "Maintenance", open.length],
+    ["requests", "Requests & issues", open.length],
     ["leases", "Expiring leases", expiring.length],
   ];
   let attention;
@@ -195,7 +206,7 @@ function overview() {
         .filter(matches)
         .map(
           (t) =>
-            `<tr><td><button class="text-button ticket-title" data-action="ticket-detail" data-id="${t.id}">${escapeHTML(t.title)}</button></td><td>${escapeHTML(t.tenant_name)}</td><td>${badge(t.priority)}</td><td>${badge(t.status)}</td></tr>`,
+            `<tr><td><button class="text-button ticket-title" data-action="ticket-detail" data-id="${t.id}">${escapeHTML(t.title)}</button></td><td>${escapeHTML(t.tenant_name || "Unit service")}</td><td>${badge(t.priority)}</td><td>${badge(t.status)}</td></tr>`,
         ),
     );
   else
@@ -226,7 +237,7 @@ function overview() {
   return (
     heading(
       "PORTFOLIO OVERVIEW",
-      "A clear view of your properties.",
+      "Your UAE portfolio at a glance.",
       `Your rent, residents and requests, together. Reporting date: ${dateLabel(d.as_of)}.`,
       button("Export ledger", "export") +
         button("New request", "ticket", "", true),
@@ -273,7 +284,7 @@ function properties() {
       ],
       units.map((u) => {
         const l = currentLease(u.id);
-        return `<tr><td><strong>${escapeHTML(u.property_name)}</strong><small>Unit ${escapeHTML(u.label)}</small></td><td>${u.bedrooms || "Studio"}</td><td>${moneyLabel(u.rent_minor)}</td><td>${l ? escapeHTML(l.tenant_name) : "Available"}</td><td>${badge(l ? "occupied" : "vacant")}</td><td>${l ? smallButton("View tenant", "tenant-detail", l.tenant_id) : smallButton("Create lease", "lease", u.id)}</td></tr>`;
+        return `<tr><td><strong>${escapeHTML(u.property_name)}</strong><small>Unit ${escapeHTML(u.label)}</small></td><td>${u.bedrooms || "Studio"}</td><td>${moneyLabel(u.rent_minor)}</td><td>${l ? escapeHTML(l.tenant_name) : "Available"}</td><td>${badge(l ? "occupied" : "vacant")}</td><td>${l ? smallButton("View tenant", "tenant-detail", l.tenant_id) : smallButton("Create lease", "lease", u.id)} ${smallButton("Report issue", "ticket", u.id)} ${smallButton("Ask AI", "unit-ai", u.id)}</td></tr>`;
       }),
     )}</section>`
   );
@@ -297,7 +308,7 @@ function tenants() {
         const balance = d.invoices
           .filter((i) => leases.some((l) => l.id === i.lease_id))
           .reduce((s, i) => s + i.balance_minor, 0);
-        return `<tr><td>${person(t.name)}</td><td>${escapeHTML(t.email)}</td><td>${active ? escapeHTML(active.property_name) + `<small>Unit ${escapeHTML(active.unit_label)}</small>` : "No current lease"}</td><td>${active ? dateLabel(active.end_date) : "—"}</td><td class="num">${moneyLabel(balance)}</td><td>${smallButton("View details", "tenant-detail", t.id)}</td></tr>`;
+        return `<tr><td>${person(t.name)}</td><td>${escapeHTML(t.email)}</td><td>${active ? escapeHTML(active.property_name) + `<small>Unit ${escapeHTML(active.unit_label)}</small>` : "No current lease"}</td><td>${active ? dateLabel(active.end_date) : "—"}</td><td class="num">${moneyLabel(balance)}</td><td>${smallButton("View details", "tenant-detail", t.id)} ${!active ? smallButton("Create lease", "tenant-lease", t.id) : ""}</td></tr>`;
       }),
     )}</section>`
   );
@@ -338,18 +349,24 @@ function maintenance() {
   const d = state.data;
   const tickets = d.tickets
     .filter(matches)
-    .filter((t) => state.filter === "all" || t.status === state.filter);
+    .filter((t) => state.filter === "all" || t.status === state.filter)
+    .filter(
+      (t) =>
+        state.team === "all" ||
+        (t.category === "payment" ? "Accounts" : "Maintenance") === state.team,
+    );
   return (
     heading(
-      "MAINTENANCE DESK",
+      "SERVICE & PAYMENT DESK",
       "From reported to resolved.",
-      "A simple front desk for property requests, with a record of every status change.",
+      "Report a service problem or payment issue. Track the team, progress and resolution.",
       button("New request", "ticket", "", true),
     ) +
-    `<section class="panel"><div class="toolbar"><h2>Request queue</h2><select id="view-filter" aria-label="Filter request status">${["all", "open", "in_progress", "resolved"].map((s) => `<option value="${s}" ${s === state.filter ? "selected" : ""}>${s === "all" ? "All requests" : s.replace("_", " ")}</option>`).join("")}</select></div>${table(
+    `<section class="panel"><div class="toolbar"><h2>Request queue</h2><select id="team-filter" aria-label="Filter team">${["all", "Accounts", "Maintenance"].map((t) => `<option value="${t}" ${state.team === t ? "selected" : ""}>${t === "all" ? "All teams" : t}</option>`).join("")}</select><select id="view-filter" aria-label="Filter request status">${["all", "open", "in_progress", "resolved"].map((s) => `<option value="${s}" ${s === state.filter ? "selected" : ""}>${s === "all" ? "All requests" : s.replace("_", " ")}</option>`).join("")}</select></div>${table(
       [
         "Request",
         "Resident / unit",
+        "Team",
         "Priority",
         "Status",
         "Updated",
@@ -357,7 +374,7 @@ function maintenance() {
       ],
       tickets.map(
         (t) =>
-          `<tr><td class="ticket-title"><button class="text-button ticket-title" data-action="ticket-detail" data-id="${t.id}">${escapeHTML(t.title)}</button><small>#${String(t.id).padStart(3, "0")} · ${escapeHTML(t.category)}</small></td><td>${escapeHTML(t.tenant_name)}<small>${escapeHTML(t.property_name)} · ${escapeHTML(t.unit_label)}</small></td><td>${badge(t.priority)}</td><td>${badge(t.status)}</td><td>${dateLabel(t.updated_date)}</td><td>${smallButton(t.status === "open" ? "Start work" : t.status === "in_progress" ? "Resolve" : "Reopen", t.status === "in_progress" ? "resolve" : "ticket-status", t.id)}</td></tr>`,
+          `<tr><td class="ticket-title"><button class="text-button ticket-title" data-action="ticket-detail" data-id="${t.id}">${escapeHTML(t.title)}</button><small>#${String(t.id).padStart(3, "0")} · ${escapeHTML(categoryLabel(t.category))}</small></td><td>${escapeHTML(t.tenant_name || "Unit service")}<small>${escapeHTML(t.property_name)} · ${escapeHTML(t.unit_label)}</small></td><td>${t.category === "payment" ? "Accounts" : "Maintenance"}</td><td>${badge(t.priority)}</td><td>${badge(t.status)}</td><td>${dateLabel(t.updated_date)}</td><td>${smallButton(t.status === "open" ? "Start work" : t.status === "in_progress" ? "Resolve" : "Reopen", t.status === "in_progress" ? "resolve" : "ticket-status", t.id)}</td></tr>`,
       ),
     )}</section>`
   );
@@ -387,7 +404,8 @@ function render() {
     properties: "Properties",
     tenants: "Tenants & leases",
     rent: "Rent & payments",
-    maintenance: "Maintenance",
+    maintenance: "Requests & issues",
+    assistant: "AI assistant",
     activity: "Activity log",
   };
   $("#navigation").innerHTML = Object.entries(labels)
@@ -397,10 +415,20 @@ function render() {
     )
     .join("");
   $("#breadcrumb").textContent = labels[state.view];
+  const searchLabels = {
+    overview: "Search your portfolio…",
+    properties: "Search property, city or unit…",
+    tenants: "Search tenant or email…",
+    rent: "Search rent records…",
+    maintenance: "Search requests or residents…",
+    activity: "Search activity…",
+  };
+  $("#search").placeholder = searchLabels[state.view] || "Search this view…";
+  $("#search").parentElement.hidden = state.view === "assistant";
   $("#snapshot-date").textContent =
     "Reporting date " + dateLabel(state.data.as_of);
   $("#content").innerHTML = (
-    { overview, properties, tenants, rent, maintenance, activity }[
+    { overview, properties, tenants, rent, maintenance, assistant, activity }[
       state.view
     ] || overview
   )();
@@ -559,28 +587,34 @@ function openForm(kind, id = "") {
       );
   }
   if (kind === "ticket") {
-    title = "New maintenance request";
+    title = "Report a unit issue";
     save = "Create request";
-    const active = d.leases.filter(
-      (l) => l.start_date <= d.as_of && l.end_date >= d.as_of,
-    );
     fields =
       select(
-        "lease_id",
-        "Resident and unit",
-        active.map((l) => [
-          l.id,
-          l.tenant_name + " · " + l.property_name + " " + l.unit_label,
+        "unit_id",
+        "Property and unit",
+        d.units.map((u) => [
+          u.id,
+          u.property_name +
+            " · Unit " +
+            u.label +
+            " · " +
+            (currentLease(u.id)?.tenant_name || "Vacant"),
         ]),
+        id,
       ) +
+      `<p class="field wide section-description">Service work can be reported for vacant units. Payment issues require a current tenant.</p>` +
       input("title", "Request title", "text", "", true, 'maxlength="140"') +
       select(
         "category",
-        "Category",
-        ["plumbing", "electrical", "heating", "general"].map((x) => [
-          x,
-          x[0].toUpperCase() + x.slice(1),
-        ]),
+        "Request type",
+        [
+          "general",
+          "air_conditioning",
+          "plumbing",
+          "electrical",
+          "payment",
+        ].map((x) => [x, categoryLabel(x)]),
         "general",
       ) +
       select(
@@ -595,7 +629,7 @@ function openForm(kind, id = "") {
       textarea("description", "What needs attention?");
   }
   if (kind === "resolve") {
-    title = "Resolve maintenance request";
+    title = "Resolve request";
     save = "Mark resolved";
     fields =
       `<div class="field wide"><strong>${escapeHTML(d.tickets.find((t) => t.id === Number(id)).title)}</strong></div>` +
@@ -635,7 +669,7 @@ function details(kind, id) {
   } else {
     const t = d.tickets.find((t) => t.id === id);
     title = t.title;
-    html = `<div class="detail-summary"><div><small>Resident</small>${escapeHTML(t.tenant_name)}</div><div><small>Unit</small>${escapeHTML(t.property_name)} ${escapeHTML(t.unit_label)}</div><div><small>Priority</small>${badge(t.priority)}</div><div><small>Status</small>${badge(t.status)}</div></div><p class="section-description">${escapeHTML(t.description)}</p>${t.resolution ? `<h3>Resolution</h3><p class="section-description">${escapeHTML(t.resolution)}</p>` : ""}<h3>Request history</h3><ul class="detail-history">${
+    html = `<div class="detail-summary"><div><small>Resident</small>${escapeHTML(t.tenant_name || "Unit service")}</div><div><small>Unit</small>${escapeHTML(t.property_name)} ${escapeHTML(t.unit_label)}</div><div><small>Priority</small>${badge(t.priority)}</div><div><small>Status</small>${badge(t.status)}</div></div><p class="section-description">${escapeHTML(t.description)}</p>${t.resolution ? `<h3>Resolution</h3><p class="section-description">${escapeHTML(t.resolution)}</p>` : ""}<h3>Request history</h3><ul class="detail-history">${
       d.events
         .filter((e) => e.entity === "ticket" && e.entity_id === id)
         .map(
@@ -689,6 +723,29 @@ document.addEventListener("click", async (event) => {
   const el = event.target.closest("[data-action]");
   if (!el) return;
   const { action, id } = el.dataset;
+  if (action === "tenant-lease") {
+    openForm("lease");
+    $("#f-tenant_id").value = id;
+    return;
+  }
+  if (action === "unit-ai") {
+    state.aiUnit = Number(id);
+    navigate("assistant");
+    return;
+  }
+  if (action === "ai-example") {
+    state.aiMessage = el.dataset.message;
+    render();
+    return;
+  }
+  if (action === "ai-review") {
+    const draft = state.aiResult?.draft;
+    if (!draft) return;
+    openForm("ticket", draft.unit_id);
+    for (const field of ["title", "description", "category", "priority"])
+      $("#f-" + field).value = draft[field];
+    return;
+  }
   if (action === "reload") {
     load();
     return;
@@ -731,9 +788,21 @@ $("#search").addEventListener("input", (event) => {
   render();
 });
 document.addEventListener("change", (event) => {
+  if (event.target.id === "team-filter") {
+    state.team = event.target.value;
+    render();
+  }
   if (event.target.id === "view-filter") {
     state.filter = event.target.value;
     render();
+  }
+  if (event.target.name === "context_unit")
+    state.aiUnit = Number(event.target.value) || null;
+  if (event.target.name === "unit_id" && state.form?.kind === "lease") {
+    const unit = state.data.units.find(
+      (u) => u.id === Number(event.target.value),
+    );
+    if (unit) $("#f-rent").value = unit.rent_minor / 100;
   }
   if (event.target.name === "invoice_id" && state.form?.kind === "payment") {
     const invoice = state.data.invoices.find(
@@ -768,13 +837,9 @@ $("#record-form").addEventListener("submit", async (event) => {
     "end-lease": "leases/" + id + "/end",
   };
   if (kind === "ticket") {
-    const lease = state.data.leases.find((l) => l.id === data.lease_id);
-    if (lease) {
-      data.unit_id = lease.unit_id;
-      data.tenant_id = lease.tenant_id;
-    }
-    delete data.lease_id;
+    data.tenant_id = currentLease(data.unit_id)?.tenant_id ?? null;
   }
+
   if (kind === "resolve") data.status = "resolved";
   $("#save-record").disabled = true;
   $("#form-error").textContent = "";
@@ -786,7 +851,19 @@ $("#record-form").addEventListener("submit", async (event) => {
     );
     $("#modal").close();
     await load();
-    toast("Saved. Your workspace is up to date.");
+    if (kind === "ticket") {
+      state.aiResult = null;
+      state.aiMessage = "";
+      state.team = data.category === "payment" ? "Accounts" : "Maintenance";
+      navigate("maintenance");
+    }
+    toast(
+      kind === "ticket"
+        ? "Added to the " +
+            (data.category === "payment" ? "Accounts" : "Maintenance") +
+            " queue."
+        : "Saved. Your workspace is up to date.",
+    );
   } catch (error) {
     $("#form-error").textContent = error.message;
   } finally {
@@ -805,8 +882,59 @@ state.view = [
   "tenants",
   "rent",
   "maintenance",
+  "assistant",
   "activity",
 ].includes(location.hash.slice(1))
   ? location.hash.slice(1)
   : "overview";
 load();
+
+function assistant() {
+  const d = state.data,
+    result = state.aiResult;
+  return (
+    heading(
+      "AI ASSISTANT",
+      "How can I help with your units?",
+      "Describe a service or payment issue. Review the draft, then send it to the right team.",
+    ) +
+    `<div class="ai-layout"><div class="request-flow"><span>1 · Describe the issue</span><span>2 · Review the draft</span><span>3 · Send to the team</span></div>
+ <section class="panel"><form id="assistant-form"><div class="form-grid">${select(
+   "context_unit",
+   "Property and unit",
+   d.units.map((u) => [
+     u.id,
+     u.property_name + " · Unit " + u.label + " · " + u.city,
+   ]),
+   state.aiUnit || "",
+ )}
+ <div class="field wide"><label for="ai-message">What do you need?</label><textarea id="ai-message" name="message" placeholder="The air conditioner is not cooling. Please arrange a repair." maxlength="2000" required>${escapeHTML(state.aiMessage || "")}</textarea></div></div>
+ <div class="ai-examples">${["The air conditioning is not cooling.", "My rent transfer has not been confirmed.", "What is the outstanding balance?"].map((m) => `<button type="button" class="button secondary small" data-action="ai-example" data-message="${escapeHTML(m)}">${escapeHTML(m)}</button>`).join("")}</div>
+ <div class="form-actions"><button class="button primary" type="submit" ${state.aiLoading ? "disabled" : ""}>${state.aiLoading ? "Preparing your answer…" : "Ask assistant"}</button></div><p class="ai-footnote">Local AI can make mistakes. Review each draft before sending. Chat does not record payments or change balances.</p></form></section>
+ ${state.aiError ? `<section class="panel ai-result ai-error" role="alert">${escapeHTML(state.aiError)}</section>` : ""}
+ ${result ? `<section class="panel ai-result" aria-live="polite"><span class="eyebrow">ASSISTANT</span><p>${escapeHTML(result.answer)}</p>${result.draft ? `<p><strong>Send to: ${escapeHTML(result.team)}</strong><br>${escapeHTML(result.draft.title)}</p>${button("Review request", "ai-review", "", true)}` : ""}</section>` : ""}</div>`
+  );
+}
+document.addEventListener("submit", async (event) => {
+  if (event.target.id !== "assistant-form") return;
+  event.preventDefault();
+  if (state.aiLoading) return;
+  const fields = new FormData(event.target);
+  state.aiMessage = String(fields.get("message") || "");
+  state.aiUnit = Number(fields.get("context_unit")) || null;
+  state.aiLoading = true;
+  state.aiError = "";
+  state.aiResult = null;
+  render();
+  try {
+    state.aiResult = await mutate("assistant", {
+      message: state.aiMessage,
+      unit_id: state.aiUnit,
+    });
+  } catch (error) {
+    state.aiError = error.message;
+  } finally {
+    state.aiLoading = false;
+    render();
+  }
+});

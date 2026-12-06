@@ -15,6 +15,8 @@ Maison is an individual Software Engineering project requested on 6 December 202
 | R7 | Grader can install locked dependencies, seed, run, test and evaluate using the README | Clean checkout verification and recorded environment |
 | R8 | Local snapshot p95 <200 ms at sample, 100 and 1000 units over 100 sequential requests after 10 warmups | `evaluation.json`, `scripts/evaluate.py`, measured JSON |
 | R9 | Forms, navigation, search and status feedback work at desktop and a narrow viewport | Recorded browser checks; limited accessibility inspection |
+| R10 | UAE locations/AED; vacant unit services and current-tenant payment issues route to distinct queues without modifying payments | Seed oracle; issue/migration tests |
+| R11 | Local LLM through n8n returns validated drafts or verified ledger/status answers; writes require user submission; service failure leaves direct forms usable | AI contract tests, real workflow smoke evaluation and browser confirmation |
 
 R8 is an engineering budget chosen before running this benchmark, reserving room for rendering in a roughly one-second interaction. It is not a measured human-usability threshold, statistical claim, or service-level guarantee. A later real-user study should replace this assumption.
 
@@ -26,9 +28,9 @@ R8 is an engineering budget chosen before running this benchmark, reserving room
 - Reporting date defaults through `config.example.json` to 2026-12-06 for reproducibility. It governs occupancy, overdue classification and accepted payment dates. It is not a fully historical accounting reconstruction: lease termination edits the stored end date.
 - Charges are created explicitly, one full agreed monthly rent, with no automated billing, tax, proration, refunds, deposits, penalties or payment gateway. Ending a lease retains existing charges and payment history; financial adjustments require a future feature.
 - Overdue means a positive remaining charge whose due date is strictly before the reporting date. Paid-on-due-date is not late. Collection is payments applied to charges of the reporting month, not total cash received during that calendar month.
-- Maintenance priority is selected by the manager. No invented automated classification or SLA. The dashboard's 60-day lease-expiry view is an interface filter, not an eviction or notice rule.
+- Request priority is selected by the manager; AI may propose a category/priority for review. No SLA is asserted. The dashboard's 60-day lease-expiry view is an interface filter, not an eviction or notice rule.
 - Audit events are persisted transactionally. The UI shows the latest 50 events and does not provide a complete searchable archive or tamper resistance.
-- No deletion, tenant editing, attachments, notifications, messaging, AI model or external integration is claimed. This is a bounded working core, not a commercial property-management suite.
+- No deletion, tenant editing, attachments, notifications, messaging or cloud integration is claimed. This is a bounded working core, not a commercial property-management suite.
 
 ## Architecture decisions
 
@@ -37,7 +39,8 @@ R8 is an engineering budget chosen before running this benchmark, reserving room
 3. **Integer fils rather than binary floating point:** exact balances and deterministic overpayment checks. Currency display is separate from stored values.
 4. **Vanilla HTML/CSS/JavaScript:** no frontend package or build service. Labels, native controls, focus styling and responsive layout support a simple workflow. Large full snapshots are a scaling trade-off; pagination is future work.
 5. **Maintenance state machine and transactional events:** a completed internal request is observable, traceable and reversible through reopening. The previous resolution remains in its audit event.
-6. **No AI dependency:** the requested core consists of deterministic records and workflow constraints. Adding model predictions would add cost and uncertainty without a demonstrated requirement.
+6. **Local LLM through n8n (explicit user addition):** Qwen2.5 1.5B proposes an intake action and category; server-side validation limits it to a fixed schema. The UI requires review and an ordinary request submission before any write. SQLite-derived balances and ticket statuses replace generated numerical claims. Direct forms continue when the optional AI services are offline.
+7. **UAE sample and queues:** geography follows the user request; properties/rents are illustrative, not market observations. Payment issues map to Accounts; unit services map to Maintenance. These are local queues, not messages sent to an external organization. Migration 002 preserves earlier tickets while allowing vacant-unit work.
 
 ## Component interfaces
 
@@ -45,4 +48,4 @@ R8 is an engineering budget chosen before running this benchmark, reserving room
 
 The browser never decides whether a payment, date range or state change is valid. The server repeats validation. JSON errors use 400 for malformed/invalid inputs, 403 for disallowed browser write origin/header, 404 for absent records, 409 for conflicting state, 413 for oversized input, 415 for incorrect media type and 503 for database unavailability. These safeguards are not authentication.
 
-Data links: Property 1:N Unit; Tenant 1:N Lease; Unit 1:N Lease over non-overlapping dates; Lease 1:N Invoice; Invoice 1:N Payment; Unit and Tenant 1:N Ticket. Events identify entity, ID, action, detail and UTC time. Dates in the business records use the configured reporting date; audit timestamps use the actual UTC clock.
+Data links: Property 1:N Unit; Tenant 1:N Lease; Unit 1:N Lease over non-overlapping dates; Lease 1:N Invoice; Invoice 1:N Payment; Unit 1:N Ticket; Tenant 1:N Ticket with optional tenant for vacant-unit work. Events identify entity, ID, action, detail and UTC time. Dates in the business records use the configured reporting date; audit timestamps use the actual UTC clock.

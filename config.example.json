@@ -3,5 +3,6 @@
   "as_of": "2026-12-06",
   "host": "127.0.0.1",
   "port": 5055,
-  "currency": "AED"
+  "currency": "AED",
+  "n8n_webhook": "http://127.0.0.1:5678/webhook/maison-assistant"
 }

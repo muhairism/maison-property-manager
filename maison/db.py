@@ -43,6 +43,19 @@ def initialize():
     conn = get_db()
     conn.execute("PRAGMA journal_mode=WAL")
     conn.executescript(Path(__file__).with_name("schema.sql").read_text())
+    tenant_column = next(
+        row
+        for row in conn.execute("PRAGMA table_info(tickets)")
+        if row["name"] == "tenant_id"
+    )
+    if tenant_column["notnull"]:
+        try:
+            conn.executescript(
+                (Path(__file__).parent / "migrations/002_unit_service.sql").read_text()
+            )
+        except Exception:
+            conn.rollback()
+            raise
 
 
 def seed(path):
