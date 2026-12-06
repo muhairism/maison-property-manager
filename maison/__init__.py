@@ -2,10 +2,11 @@
 
 from pathlib import Path
 from datetime import date
-import json, os, sqlite3, csv, io
-from flask import Flask, request, jsonify, Response
+import json, os, csv, io
+from flask import Flask, request, jsonify, Response, g
 from werkzeug.exceptions import HTTPException
-from . import db, service, assistant
+from werkzeug.middleware.proxy_fix import ProxyFix
+from . import db, service, assistant, cloud
 from .domain import DomainError, iso_date
 
 
@@ -30,14 +31,28 @@ def create_app(test_config=None):
                 "n8n_webhook", "http://127.0.0.1:5678/webhook/maison-assistant"
             ),
         ),
+        DATABASE_URL=os.environ.get(
+            "DATABASE_URL_UNPOOLED", os.environ.get("DATABASE_URL", "")
+        ),
+        CLOUD_DEMO=os.environ.get("MAISON_CLOUD_DEMO") == "1",
+        SECRET_KEY=os.environ.get("MAISON_SESSION_SECRET"),
         MAX_CONTENT_LENGTH=64 * 1024,
     )
+    if os.environ.get("N8N_INTERNAL_URL"):
+        app.config["N8N_WEBHOOK"] = (
+            os.environ["N8N_INTERNAL_URL"].rstrip("/") + "/webhook/maison-assistant"
+        )
     if test_config:
         app.config.update(test_config)
     iso_date(app.config["AS_OF"], "Reporting date")
     app.teardown_appcontext(db.close_db)
-    with app.app_context():
-        db.initialize()
+    if app.config["CLOUD_DEMO"]:
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
+        if not app.config["DATABASE_URL"] or not app.config["SECRET_KEY"]:
+            raise ValueError("Cloud demo requires a database URL and session secret")
+    else:
+        with app.app_context():
+            db.initialize()
 
     @app.before_request
     def protect_writes():
@@ -52,6 +67,8 @@ def create_app(test_config=None):
             if not isinstance(request.get_json(silent=True), dict):
                 raise DomainError("Request body must be a JSON object.")
 
+    app.before_request(cloud.prepare_workspace)
+
     @app.after_request
     def headers(response):
         response.headers["Content-Security-Policy"] = (
@@ -60,7 +77,7 @@ def create_app(test_config=None):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
         response.headers["Cache-Control"] = "no-store"
-        return response
+        return cloud.set_cookie(response)
 
     @app.errorhandler(DomainError)
     def domain_error(error):
@@ -70,10 +87,12 @@ def create_app(test_config=None):
     def http_error(error):
         return jsonify(error=error.description), error.code
 
-    @app.errorhandler(sqlite3.OperationalError)
     def database_error(error):
         app.logger.error("Database operation failed: %s", type(error).__name__)
         return jsonify(error="Database unavailable. Please retry."), 503
+
+    for error_type in db.OperationalError:
+        app.register_error_handler(error_type, database_error)
 
     @app.get("/")
     def index():
@@ -86,7 +105,10 @@ def create_app(test_config=None):
 
     @app.get("/api/snapshot")
     def snapshot():
-        return jsonify(service.snapshot(app.config["AS_OF"]))
+        result = service.snapshot(app.config["AS_OF"])
+        result["mode"] = "cloud_demo" if app.config["CLOUD_DEMO"] else "local"
+        result["workspace_expires"] = getattr(g, "demo_expires", None)
+        return jsonify(result)
 
     for path, handler in [
         ("tenants", service.create_tenant),

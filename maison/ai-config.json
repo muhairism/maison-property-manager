@@ -50,5 +50,6 @@
       "title"
     ],
     "additionalProperties": false
-  }
+  },
+  "cloud_model": "openai/gpt-4.1-mini"
 }

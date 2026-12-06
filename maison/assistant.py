@@ -3,8 +3,9 @@
 import json
 from pathlib import Path
 from urllib.request import Request, urlopen
-from urllib.error import URLError
-from flask import current_app
+from urllib.error import URLError, HTTPError
+from time import sleep
+from flask import current_app, request as flask_request
 from . import service
 from .domain import DomainError, identifier, text
 
@@ -41,27 +42,68 @@ JSON: {"action":"help","category":"general","priority":"normal","title":""}
 """
 
 
+def read_workflow(request):
+    # A cold n8n instance can open its port just before registering its webhook.
+    # Retrying inference is safe: the workflow never writes business records.
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=100) as response:
+                return response.read(65537)
+        except HTTPError as error:
+            if error.code not in {404, 502, 503} or attempt == 2:
+                raise
+            error.close()
+            sleep(1 + attempt)
+
+
 def call_workflow(message):
     payload = dict(
-        CONFIG,
+        {k: v for k, v in CONFIG.items() if k != "cloud_model"},
         messages=[
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": message},
         ],
     )
+    headers = {"Content-Type": "application/json"}
+    if current_app.config["CLOUD_DEMO"]:
+        token = flask_request.headers.get("x-vercel-oidc-token")
+        if not token:
+            raise DomainError(
+                "Cloud AI authentication is unavailable. Use Report issue to submit directly.",
+                503,
+            )
+        payload = {
+            "model": CONFIG["cloud_model"],
+            "messages": payload["messages"],
+            "temperature": CONFIG["options"]["temperature"],
+            "max_tokens": CONFIG["options"]["num_predict"],
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "request_intake",
+                    "strict": True,
+                    "schema": CONFIG["format"],
+                },
+            },
+        }
+        headers["Authorization"] = "Bearer " + token
     request = Request(
         current_app.config["N8N_WEBHOOK"],
         data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json"},
+        headers=headers,
         method="POST",
     )
     try:
-        with urlopen(request, timeout=100) as response:
-            raw = response.read(65537)
+        raw = read_workflow(request)
         if len(raw) > 65536:
             raise ValueError("Response exceeds limit")
         envelope = json.loads(raw)
-        result = json.loads(envelope["message"]["content"])
+        content = (
+            envelope["choices"][0]["message"]["content"]
+            if current_app.config["CLOUD_DEMO"]
+            else envelope["message"]["content"]
+        )
+        result = json.loads(content)
         if not isinstance(result, dict):
             raise ValueError("Object required")
         for field in ("action", "category", "priority"):
@@ -72,9 +114,22 @@ def call_workflow(message):
         if not isinstance(result["title"], str) or len(result["title"]) > 120:
             raise ValueError("Invalid title")
         return result
-    except (URLError, TimeoutError, OSError, ValueError, KeyError, TypeError):
+    except (
+        URLError,
+        TimeoutError,
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        IndexError,
+    ) as error:
+        current_app.logger.warning(
+            "AI workflow failure: %s; HTTP status %s",
+            type(error).__name__,
+            getattr(error, "code", "n/a"),
+        )
         raise DomainError(
-            "The local AI service is unavailable or returned an invalid answer. Please retry, or use Report issue to submit directly.",
+            "The AI service is unavailable or returned an invalid answer. Please retry, or use Report issue to submit directly.",
             503,
         ) from None
 
@@ -87,6 +142,8 @@ def respond(data, as_of):
     if unit is None:
         raise DomainError("Unit not found.", 404)
     result = call_workflow(message)
+    # Financial/status answers must use records read after the potentially slow model call.
+    snapshot = service.snapshot(as_of)
     action = result["action"]
     label = f"{unit['property_name']} · Unit {unit['label']}"
     if action == "show_balance":

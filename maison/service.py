@@ -1,8 +1,7 @@
 """Application use cases. Every mutation commits its audit event atomically."""
 
 from datetime import datetime, timezone
-import sqlite3
-from .db import get_db, transaction
+from .db import get_db, transaction, IntegrityError
 from .domain import DomainError, text, identifier, money, iso_date, email, transition
 
 
@@ -41,7 +40,7 @@ def create_tenant(data):
             key = conn.execute(
                 "INSERT INTO tenants(name,email) VALUES(?,?)", (name, address)
             ).lastrowid
-        except sqlite3.IntegrityError:
+        except IntegrityError:
             raise DomainError("A tenant with this email already exists.", 409) from None
         event(conn, "tenant", key, "created", f"Tenant {name} added")
     return key
@@ -73,7 +72,7 @@ def create_unit(data):
                 "INSERT INTO units(property_id,label,bedrooms,rent_minor) VALUES(?,?,?,?)",
                 (pid, label, beds, rent),
             ).lastrowid
-        except sqlite3.IntegrityError:
+        except IntegrityError:
             raise DomainError(
                 "This property already has a unit with that label.", 409
             ) from None
@@ -146,7 +145,7 @@ def create_invoice(data):
                 "INSERT INTO invoices(lease_id,period,due_date,amount_minor) VALUES(?,?,?,?)",
                 (lid, period, due, lease["rent_minor"]),
             ).lastrowid
-        except sqlite3.IntegrityError:
+        except IntegrityError:
             raise DomainError(
                 "A rent charge already exists for this lease and month.", 409
             ) from None
@@ -288,7 +287,7 @@ def snapshot(as_of):
                 else ("overdue" if i["due_date"] < as_of else "pending")
             )
         tickets = rows(
-            'SELECT r.*,COALESCE(t.name, \'Unit service\') tenant_name,u.label unit_label,p.name property_name FROM tickets r LEFT JOIN tenants t ON t.id=r.tenant_id JOIN units u ON u.id=r.unit_id JOIN properties p ON p.id=u.property_id ORDER BY CASE r.priority WHEN "urgent" THEN 0 WHEN "high" THEN 1 ELSE 2 END,r.id DESC'
+            "SELECT r.*,COALESCE(t.name, 'Unit service') tenant_name,u.label unit_label,p.name property_name FROM tickets r LEFT JOIN tenants t ON t.id=r.tenant_id JOIN units u ON u.id=r.unit_id JOIN properties p ON p.id=u.property_id ORDER BY CASE r.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 ELSE 2 END,r.id DESC"
         )
         payments = rows("SELECT * FROM payments ORDER BY paid_date DESC,id DESC")
         events = rows("SELECT * FROM events ORDER BY id DESC LIMIT 50")

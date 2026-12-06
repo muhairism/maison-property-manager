@@ -1,0 +1,21 @@
+{
+  "observed_at_utc": "2026-12-06T12:02:00Z",
+  "preview_url": "https://maison-property-manager-fciaotcxh-loopy10.vercel.app",
+  "deployment_id": "dpl_431rwysNivqDBqMeboX2sUfGktWS",
+  "method": "Agent-operated browser on the real hosted application; not automated browser regression",
+  "checks": {
+    "neon_health": 200,
+    "seed_metrics_match": true,
+    "ai_payment_draft_routes_accounts": true,
+    "human_review_and_save": true,
+    "payment_issue_left_aed_5000_balance_unchanged": true,
+    "sample_aed_100_payment_changed_balance_600_to_500": true,
+    "refresh_after_mutations": true
+  },
+  "limitations": [
+    "First cold AI attempt failed; warm retry passed. Subsequent code adds bounded retry for transient webhook status codes; final deployment must be checked.",
+    "Small smoke check; no held-out cloud AI accuracy, concurrent internet load or real-user usability claim."
+  ],
+  "gateway_observed_requests": 1,
+  "gateway_observed_cost_usd": 0.00023
+}

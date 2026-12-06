@@ -1341,3 +1341,17 @@ td small,
     gap: 5px;
   }
 }
+
+.demo-notice {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  background: #fff3e8;
+  color: #713712;
+  border: 1px solid #f1d8c1;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.demo-notice[hidden] {
+  display: none;
+}

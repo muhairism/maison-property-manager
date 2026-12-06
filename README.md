@@ -4,6 +4,12 @@ A working local application for a property manager: properties and units, tenant
 
 ![Maison overview](docs/screenshots/overview.png)
 
+## Submitted version and online extension
+
+The uploaded final report describes the immutable submitted commit [`626568edf27b836364b1c4f2908e9333836e908f`](https://github.com/muhairism/maison-property-manager/tree/626568edf27b836364b1c4f2908e9333836e908f). Check out that commit to reproduce the submission exactly. The later cloud extension uses the same property-management rules with Neon PostgreSQL, Vercel containers and cloud AI through a private n8n service. It is additional work after the report was submitted; it is not evidence that the submitted report evaluated a cloud deployment.
+
+The local setup below remains supported. Cloud setup, controls, costs and its separate verification record are documented in [docs/cloud-deployment.md](docs/cloud-deployment.md).
+
 ## Individual project and contributions
 
 - **Project owner:** GitHub account [@muhairism](https://github.com/muhairism). Individual project; no other student team members were identified. The student chose the problem, scope, visual direction, fictional French tenant names and AED currency, and reviewed the deliverable.
@@ -13,11 +19,11 @@ A working local application for a property manager: properties and units, tenant
 
 ## Tested environment and prerequisites
 
-Tested on **macOS 26.5.1, arm64, Python 3.12.14**, Apple M5 Pro, 24 GiB RAM. Browser checks used the ChatGPT in-app browser at 1280 px desktop width and 390 × 844 px mobile viewport. Linux and Windows are not claimed as tested environments.
+Tested on **macOS 26.5.1, arm64, Python 3.12.14**, Apple M5 Pro, 24 GiB RAM. Browser checks used the ChatGPT in-app browser at 1280 px desktop width and 390 × 844 px mobile viewport. The cloud extension also runs in Linux containers; Windows has not been tested.
 
 Required: Git, [uv](https://docs.astral.sh/uv/getting-started/installation/) **0.13.0** (tested) and a modern browser. uv can obtain Python 3.12 automatically if it is missing. No Node.js installation or frontend build is required. Practical setup allowance: a normal CPU laptop, 2 GiB available RAM and 500 MB free disk; this is a conservative allowance, not a measured minimum. No GPU is required.
 
-Internet access is needed for the initial repository/dependency download. **No paid API or API key is required.** Core records work without AI services. The AI assistant additionally needs Docker Desktop, local n8n and Ollama, and a 1.93 GB model download; see the exact setup below. The browser only contacts Maison; Flask calls the local n8n webhook. The fictional dataset is committed as `data/sample.json` (version `fictional-uae-v2`), with eight French-named tenants and reserved `example.test` emails. Three fictional buildings use real UAE locations: Jumeirah Village Circle (Dubai), Al Reem Island (Abu Dhabi), and Al Majaz (Sharjah). Buildings, names and monetary values are illustrative; AED values are not an exchange-rate conversion or market-rent estimate.
+Internet access is needed for the initial repository/dependency download. **No paid API or API key is required for local operation.** Cloud AI uses metered Vercel AI Gateway credits. Core records work without AI services. The local AI assistant additionally needs Docker Desktop, local n8n and Ollama, and a 1.93 GB model download; see the exact setup below. The browser only contacts Maison; Flask calls the local n8n webhook. The fictional dataset is committed as `data/sample.json` (version `fictional-uae-v2`), with eight French-named tenants and reserved `example.test` emails. Three fictional buildings use real UAE locations: Jumeirah Village Circle (Dubai), Al Reem Island (Abu Dhabi), and Al Majaz (Sharjah). Buildings, names and monetary values are illustrative; AED values are not an exchange-rate conversion or market-rent estimate.
 
 ## Installation and first run
 
@@ -60,7 +66,7 @@ uv run --locked python -m maison serve --config config.local.json
 
 Edit the JSON `database`, `as_of`, `host` and `port` fields as needed. `currency` must be `AED`; other currencies are rejected. Set `as_of` to the desired valid YYYY-MM-DD reporting date. Paths are relative to the repository root, so run commands from that directory. Optional environment overrides are `MAISON_CONFIG`, `MAISON_DATABASE` and `MAISON_AS_OF`, and `MAISON_N8N_WEBHOOK`; command-line `--config` selects the config file. Use a new database path for an empty or separate portfolio. Run `serve` without `seed` to start empty.
 
-Only loopback hosts (`127.0.0.1`, `localhost`, `::1`) are supported by the CLI. This edition has **no authentication** and must not be exposed through a tunnel, reverse proxy or shared network. Cross-origin write checks and a content-security policy are input/browser protections, not access control.
+Only loopback hosts (`127.0.0.1`, `localhost`, `::1`) are supported by the CLI. The local edition has **no authentication** and must not be exposed through a tunnel, reverse proxy or shared network. The public cloud extension uses the separate bounded demo mode described above. Cross-origin write checks and a content-security policy are input/browser protections, not access control.
 
 If port 5055 is occupied:
 
@@ -110,7 +116,7 @@ This invokes **real n8n and Ollama**, checks the model digest, and records the p
 uv run --locked python scripts/verify.py
 ```
 
-This runs pytest, branch/statement coverage and JUnit output with fresh temporary SQLite databases, then removes the machine hostname from the XML. It does not touch the running application database. The committed `results/tests.xml` and `results/coverage.json` contain the submitted run. Current run: **101 passed, 0 failed**; core Python statements **405/408**, branches **109/110**. Combined coverage is **99.23%**. The CLI entry point is excluded from the coverage denominator but separately exercised through subprocess seed/idempotency and network-bind rejection tests. JavaScript coverage is not measured; browser checks are recorded separately.
+This runs pytest, branch/statement coverage and JUnit output with fresh temporary SQLite databases, then removes the machine hostname from the XML. It does not touch the running application database. The committed `results/tests.xml` and `results/coverage.json` contain the submitted run. The submitted commit recorded **101 passed** and **99.23%** combined Python coverage. Cloud-extension results are recorded separately and require PostgreSQL for the additional integration tests. The CLI entry point is excluded from the coverage denominator but separately exercised through subprocess seed/idempotency and network-bind rejection tests. JavaScript coverage is not measured; browser checks are recorded separately.
 
 For a focused test:
 
@@ -160,7 +166,7 @@ uv.lock                Complete dependency lock
 
 ## Report reproduction
 
-The report is generated after the code/evidence commit is frozen, so it can include that exact hash without a self-referential commit. Generated PDFs live in ignored `output/`; they are not required to run the application. Times New Roman must be lawfully installed locally; font files are not redistributed. The following macOS example uses the tested font directory:
+To reproduce the uploaded report, first check out its exact submitted commit above. The report is generated after the code/evidence commit is frozen, so it can include that exact hash without a self-referential commit. Generated PDFs live in ignored `output/`; they are not required to run the application. Times New Roman must be lawfully installed locally; font files are not redistributed. The following macOS example uses the tested font directory:
 
 ```sh
 uv sync --locked --group report

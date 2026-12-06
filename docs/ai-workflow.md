@@ -1,6 +1,6 @@
 # Local AI request desk
 
-Explicit user decision: local LLM on this Mac, with n8n for workflows. No private campus-helpdesk, CCAO or Rally code was copied.
+Submitted-version decision: local LLM on this Mac, with n8n for workflows. The later user-authorized cloud extension is documented in [cloud-deployment.md](cloud-deployment.md). No private campus-helpdesk, CCAO or Rally code was copied.
 
 ```mermaid
 flowchart LR

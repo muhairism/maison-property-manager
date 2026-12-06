@@ -39,7 +39,7 @@ R8 is an engineering budget chosen before running this benchmark, reserving room
 3. **Integer fils rather than binary floating point:** exact balances and deterministic overpayment checks. Currency display is separate from stored values.
 4. **Vanilla HTML/CSS/JavaScript:** no frontend package or build service. Labels, native controls, focus styling and responsive layout support a simple workflow. Large full snapshots are a scaling trade-off; pagination is future work.
 5. **Maintenance state machine and transactional events:** a completed internal request is observable, traceable and reversible through reopening. The previous resolution remains in its audit event.
-6. **Local LLM through n8n (explicit user addition):** Qwen2.5 1.5B proposes an intake action and category; server-side validation limits it to a fixed schema. The UI requires review and an ordinary request submission before any write. SQLite-derived balances and ticket statuses replace generated numerical claims. Direct forms continue when the optional AI services are offline.
+6. **Local LLM through n8n (explicit user addition):** Qwen2.5 3B proposes an intake action and category; server-side validation limits it to a fixed schema. The UI requires review and an ordinary request submission before any write. SQLite-derived balances and ticket statuses replace generated numerical claims. Direct forms continue when the optional AI services are offline.
 7. **UAE sample and queues:** geography follows the user request; properties/rents are illustrative, not market observations. Payment issues map to Accounts; unit services map to Maintenance. These are local queues, not messages sent to an external organization. Migration 002 preserves earlier tickets while allowing vacant-unit work.
 
 ## Component interfaces
@@ -49,3 +49,11 @@ R8 is an engineering budget chosen before running this benchmark, reserving room
 The browser never decides whether a payment, date range or state change is valid. The server repeats validation. JSON errors use 400 for malformed/invalid inputs, 403 for disallowed browser write origin/header, 404 for absent records, 409 for conflicting state, 413 for oversized input, 415 for incorrect media type and 503 for database unavailability. These safeguards are not authentication.
 
 Data links: Property 1:N Unit; Tenant 1:N Lease; Unit 1:N Lease over non-overlapping dates; Lease 1:N Invoice; Invoice 1:N Payment; Unit 1:N Ticket; Tenant 1:N Ticket with optional tenant for vacant-unit work. Events identify entity, ID, action, detail and UTC time. Dates in the business records use the configured reporting date; audit timestamps use the actual UTC clock.
+
+## Cloud extension after submission
+
+Explicit user decision: move data, workflow execution and AI inference to cloud services and publish on Vercel. The submitted PDF remains tied to commit 626568edf27b836364b1c4f2908e9333836e908f.
+
+The later public demo gives each browser a separate Neon PostgreSQL schema selected by a signed, Secure, HttpOnly, SameSite=Lax cookie. This is demo isolation, not user identity or production tenant authorization. Workspaces expire seven days after creation; expired demo schemas are removed when another workspace is created. There are at most 100 active workspaces, 1,000 API requests per workspace, and 20 AI requests per workspace per UTC day. These are resource controls for a fictional demo, not tenancy policy.
+
+PostgreSQL advisory transaction locks serialize writes per workspace; repeatable-read snapshots keep cross-table reads consistent. Cloud n8n is a private Vercel service with no public rewrite or editor UI. Its immutable workflow is imported at startup; execution payloads are not retained, and business records/audit events live in Neon. The LLM uses Vercel AI Gateway through per-request OIDC credentials. The model still only proposes a draft.

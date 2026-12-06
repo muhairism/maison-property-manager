@@ -93,6 +93,11 @@ async function load() {
     const response = await fetch("/api/snapshot");
     if (!response.ok) throw new Error("The workspace could not be loaded.");
     state.data = await response.json();
+    $(".local-label").innerHTML =
+      state.data.mode === "cloud_demo"
+        ? "<span></span>Your cloud demo"
+        : "<span></span>Local workspace";
+    $("#demo-notice").hidden = state.data.mode !== "cloud_demo";
     render();
   } catch (error) {
     $("#content").innerHTML =
@@ -910,7 +915,7 @@ function assistant() {
  )}
  <div class="field wide"><label for="ai-message">What do you need?</label><textarea id="ai-message" name="message" placeholder="The air conditioner is not cooling. Please arrange a repair." maxlength="2000" required>${escapeHTML(state.aiMessage || "")}</textarea></div></div>
  <div class="ai-examples">${["The air conditioning is not cooling.", "My rent transfer has not been confirmed.", "What is the outstanding balance?"].map((m) => `<button type="button" class="button secondary small" data-action="ai-example" data-message="${escapeHTML(m)}">${escapeHTML(m)}</button>`).join("")}</div>
- <div class="form-actions"><button class="button primary" type="submit" ${state.aiLoading ? "disabled" : ""}>${state.aiLoading ? "Preparing your answer…" : "Ask assistant"}</button></div><p class="ai-footnote">Local AI can make mistakes. Review each draft before sending. Chat does not record payments or change balances.</p></form></section>
+ <div class="form-actions"><button class="button primary" type="submit" ${state.aiLoading ? "disabled" : ""}>${state.aiLoading ? "Preparing your answer…" : "Ask assistant"}</button></div><p class="ai-footnote">AI can make mistakes. Review each draft before sending. Chat does not record payments or change balances.</p></form></section>
  ${state.aiError ? `<section class="panel ai-result ai-error" role="alert">${escapeHTML(state.aiError)}</section>` : ""}
  ${result ? `<section class="panel ai-result" aria-live="polite"><span class="eyebrow">ASSISTANT</span><p>${escapeHTML(result.answer)}</p>${result.draft ? `<p><strong>Send to: ${escapeHTML(result.team)}</strong><br>${escapeHTML(result.draft.title)}</p>${button("Review request", "ai-review", "", true)}` : ""}</section>` : ""}</div>`
   );

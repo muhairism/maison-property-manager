@@ -2,7 +2,7 @@ import io
 import json
 import sqlite3
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import URLError, HTTPError
 import pytest
 from maison import assistant, create_app, db
 
@@ -14,6 +14,32 @@ def model(monkeypatch, action="create_request", category="air_conditioning", **c
     result.update(changes)
     raw = json.dumps({"message": {"content": json.dumps(result)}}).encode()
     monkeypatch.setattr(assistant, "urlopen", lambda *a, **k: io.BytesIO(raw))
+
+
+def test_cold_webhook_retry_does_not_duplicate_a_write(monkeypatch, client, post):
+    calls = []
+    answer = dict(
+        action="create_request",
+        category="payment",
+        priority="normal",
+        title="Transfer unconfirmed",
+    )
+
+    def starting(req, **kwargs):
+        calls.append(req)
+        if len(calls) == 1:
+            raise HTTPError(req.full_url, 404, "Webhook starting", {}, io.BytesIO())
+        return io.BytesIO(
+            json.dumps({"message": {"content": json.dumps(answer)}}).encode()
+        )
+
+    monkeypatch.setattr(assistant, "urlopen", starting)
+    monkeypatch.setattr(assistant, "sleep", lambda seconds: None)
+    before = client.get("/api/snapshot").json
+    result = post("assistant", dict(unit_id=10, message="My transfer is not confirmed"))
+    assert result.status_code == 200 and result.json["team"] == "Accounts"
+    assert len(calls) == 2
+    assert client.get("/api/snapshot").json == before
 
 
 def test_ai_draft_review_submission_and_persistence(monkeypatch, app, client, post):

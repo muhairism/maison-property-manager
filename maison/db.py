@@ -5,9 +5,20 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 from flask import current_app, g
+from . import postgres
+
+IntegrityError = (sqlite3.IntegrityError, postgres.psycopg.IntegrityError)
+OperationalError = (sqlite3.OperationalError, postgres.psycopg.OperationalError)
 
 
 def get_db():
+    if "db" not in g and current_app.config.get("DATABASE_URL"):
+        g.db = postgres.Connection(
+            current_app.config["DATABASE_URL"],
+            getattr(
+                g, "demo_schema", current_app.config.get("DATABASE_SCHEMA", "maison")
+            ),
+        )
     if "db" not in g:
         g.db = sqlite3.connect(
             current_app.config["DATABASE"], timeout=10, isolation_level=None
@@ -38,6 +49,9 @@ def transaction():
 
 
 def initialize():
+    if current_app.config.get("DATABASE_URL"):
+        postgres.initialize(get_db())
+        return
     path = Path(current_app.config["DATABASE"])
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = get_db()
@@ -83,4 +97,6 @@ def seed(path):
                     f"INSERT INTO {table} ({','.join(keys)}) VALUES ({','.join('?' for _ in keys)})",
                     list(record.values()),
                 )
+        if isinstance(conn, postgres.Connection):
+            postgres.reset_sequences(conn)
     return True
