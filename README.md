@@ -4,6 +4,14 @@ A working local application for a property manager: properties and units, tenant
 
 ![Maison overview](docs/screenshots/overview.png)
 
+## Live demo and submitted version
+
+**[Open the Maison cloud demo](https://maison-property-manager.vercel.app)**
+
+The uploaded report describes the frozen submitted commit [`626568edf27b836364b1c4f2908e9333836e908f`](https://github.com/muhairism/maison-property-manager/tree/626568edf27b836364b1c4f2908e9333836e908f). Use that commit to reproduce the submission. This README link was added afterward; the submitted source and report are unchanged.
+
+The hosted version is a separate, post-submission extension on [`codex/cloud-deployment`](https://github.com/muhairism/maison-property-manager/tree/codex/cloud-deployment), using Neon PostgreSQL and cloud AI through a private n8n service. See its [cloud setup and verification instructions](https://github.com/muhairism/maison-property-manager/blob/codex/cloud-deployment/docs/cloud-deployment.md). It uses fictional UAE records, AED and a separate seven-day workspace for each browser. It is a demo without real tenant accounts; use sample information only.
+
 ## Individual project and contributions
 
 - **Project owner:** GitHub account [@muhairism](https://github.com/muhairism). Individual project; no other student team members were identified. The student chose the problem, scope, visual direction, fictional French tenant names and AED currency, and reviewed the deliverable.
