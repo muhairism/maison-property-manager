@@ -1,0 +1,422 @@
+{
+  "properties": [
+    {
+      "id": 1,
+      "name": "Maison Voltaire",
+      "city": "Paris",
+      "address": "12 Rue des Fleurs"
+    },
+    {
+      "id": 2,
+      "name": "Résidence des Lilas",
+      "city": "Lyon",
+      "address": "8 Allée des Lilas"
+    },
+    {
+      "id": 3,
+      "name": "Atelier Saint-Martin",
+      "city": "Bordeaux",
+      "address": "24 Passage Saint-Martin"
+    }
+  ],
+  "units": [
+    {
+      "id": 1,
+      "property_id": 1,
+      "label": "01",
+      "bedrooms": 1,
+      "rent_minor": 125000
+    },
+    {
+      "id": 2,
+      "property_id": 1,
+      "label": "02",
+      "bedrooms": 2,
+      "rent_minor": 145000
+    },
+    {
+      "id": 3,
+      "property_id": 1,
+      "label": "03",
+      "bedrooms": 1,
+      "rent_minor": 110000
+    },
+    {
+      "id": 4,
+      "property_id": 1,
+      "label": "04",
+      "bedrooms": 3,
+      "rent_minor": 165000
+    },
+    {
+      "id": 5,
+      "property_id": 2,
+      "label": "01",
+      "bedrooms": 1,
+      "rent_minor": 98000
+    },
+    {
+      "id": 6,
+      "property_id": 2,
+      "label": "02",
+      "bedrooms": 2,
+      "rent_minor": 120000
+    },
+    {
+      "id": 7,
+      "property_id": 2,
+      "label": "03",
+      "bedrooms": 1,
+      "rent_minor": 135000
+    },
+    {
+      "id": 8,
+      "property_id": 2,
+      "label": "04",
+      "bedrooms": 3,
+      "rent_minor": 150000
+    },
+    {
+      "id": 9,
+      "property_id": 3,
+      "label": "01",
+      "bedrooms": 1,
+      "rent_minor": 115000
+    },
+    {
+      "id": 10,
+      "property_id": 3,
+      "label": "02",
+      "bedrooms": 2,
+      "rent_minor": 130000
+    },
+    {
+      "id": 11,
+      "property_id": 3,
+      "label": "03",
+      "bedrooms": 1,
+      "rent_minor": 105000
+    },
+    {
+      "id": 12,
+      "property_id": 3,
+      "label": "04",
+      "bedrooms": 3,
+      "rent_minor": 140000
+    }
+  ],
+  "tenants": [
+    {
+      "id": 1,
+      "name": "Camille Laurent",
+      "email": "tenant1@example.test"
+    },
+    {
+      "id": 2,
+      "name": "Julien Moreau",
+      "email": "tenant2@example.test"
+    },
+    {
+      "id": 3,
+      "name": "Chloé Bernard",
+      "email": "tenant3@example.test"
+    },
+    {
+      "id": 4,
+      "name": "Antoine Dubois",
+      "email": "tenant4@example.test"
+    },
+    {
+      "id": 5,
+      "name": "Léa Martin",
+      "email": "tenant5@example.test"
+    },
+    {
+      "id": 6,
+      "name": "Hugo Lefèvre",
+      "email": "tenant6@example.test"
+    },
+    {
+      "id": 7,
+      "name": "Manon Petit",
+      "email": "tenant7@example.test"
+    },
+    {
+      "id": 8,
+      "name": "Louis Garnier",
+      "email": "tenant8@example.test"
+    }
+  ],
+  "leases": [
+    {
+      "id": 1,
+      "unit_id": 1,
+      "tenant_id": 1,
+      "start_date": "2026-01-01",
+      "end_date": "2027-06-30",
+      "rent_minor": 125000,
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "unit_id": 2,
+      "tenant_id": 2,
+      "start_date": "2026-01-01",
+      "end_date": "2027-06-30",
+      "rent_minor": 145000,
+      "status": "active"
+    },
+    {
+      "id": 3,
+      "unit_id": 3,
+      "tenant_id": 3,
+      "start_date": "2026-01-01",
+      "end_date": "2026-12-31",
+      "rent_minor": 110000,
+      "status": "active"
+    },
+    {
+      "id": 4,
+      "unit_id": 5,
+      "tenant_id": 4,
+      "start_date": "2026-01-01",
+      "end_date": "2027-06-30",
+      "rent_minor": 98000,
+      "status": "active"
+    },
+    {
+      "id": 5,
+      "unit_id": 6,
+      "tenant_id": 5,
+      "start_date": "2026-01-01",
+      "end_date": "2027-06-30",
+      "rent_minor": 120000,
+      "status": "active"
+    },
+    {
+      "id": 6,
+      "unit_id": 9,
+      "tenant_id": 6,
+      "start_date": "2026-01-01",
+      "end_date": "2027-06-30",
+      "rent_minor": 115000,
+      "status": "active"
+    },
+    {
+      "id": 7,
+      "unit_id": 10,
+      "tenant_id": 7,
+      "start_date": "2026-01-01",
+      "end_date": "2026-12-31",
+      "rent_minor": 130000,
+      "status": "active"
+    },
+    {
+      "id": 8,
+      "unit_id": 11,
+      "tenant_id": 8,
+      "start_date": "2026-01-01",
+      "end_date": "2027-06-30",
+      "rent_minor": 105000,
+      "status": "active"
+    }
+  ],
+  "invoices": [
+    {
+      "id": 1,
+      "lease_id": 1,
+      "period": "2026-12",
+      "due_date": "2026-12-01",
+      "amount_minor": 125000
+    },
+    {
+      "id": 2,
+      "lease_id": 2,
+      "period": "2026-12",
+      "due_date": "2026-12-01",
+      "amount_minor": 145000
+    },
+    {
+      "id": 3,
+      "lease_id": 3,
+      "period": "2026-12",
+      "due_date": "2026-12-01",
+      "amount_minor": 110000
+    },
+    {
+      "id": 4,
+      "lease_id": 4,
+      "period": "2026-12",
+      "due_date": "2026-12-01",
+      "amount_minor": 98000
+    },
+    {
+      "id": 5,
+      "lease_id": 5,
+      "period": "2026-12",
+      "due_date": "2026-12-01",
+      "amount_minor": 120000
+    },
+    {
+      "id": 6,
+      "lease_id": 6,
+      "period": "2026-12",
+      "due_date": "2026-12-01",
+      "amount_minor": 115000
+    },
+    {
+      "id": 7,
+      "lease_id": 7,
+      "period": "2026-12",
+      "due_date": "2026-12-01",
+      "amount_minor": 130000
+    },
+    {
+      "id": 8,
+      "lease_id": 8,
+      "period": "2026-12",
+      "due_date": "2026-12-01",
+      "amount_minor": 105000
+    }
+  ],
+  "payments": [
+    {
+      "id": 1,
+      "invoice_id": 1,
+      "amount_minor": 125000,
+      "paid_date": "2026-12-02",
+      "reference": "DEMO-DEC-001"
+    },
+    {
+      "id": 2,
+      "invoice_id": 2,
+      "amount_minor": 145000,
+      "paid_date": "2026-12-02",
+      "reference": "DEMO-DEC-002"
+    },
+    {
+      "id": 3,
+      "invoice_id": 3,
+      "amount_minor": 50000,
+      "paid_date": "2026-12-02",
+      "reference": "DEMO-DEC-003"
+    },
+    {
+      "id": 4,
+      "invoice_id": 4,
+      "amount_minor": 98000,
+      "paid_date": "2026-12-02",
+      "reference": "DEMO-DEC-004"
+    },
+    {
+      "id": 5,
+      "invoice_id": 5,
+      "amount_minor": 120000,
+      "paid_date": "2026-12-02",
+      "reference": "DEMO-DEC-005"
+    },
+    {
+      "id": 6,
+      "invoice_id": 6,
+      "amount_minor": 115000,
+      "paid_date": "2026-12-02",
+      "reference": "DEMO-DEC-006"
+    }
+  ],
+  "tickets": [
+    {
+      "id": 1,
+      "unit_id": 3,
+      "tenant_id": 3,
+      "title": "Kitchen tap is leaking",
+      "description": "Water drips below the kitchen tap. Please arrange a repair.",
+      "category": "plumbing",
+      "priority": "high",
+      "status": "open",
+      "created_date": "2026-12-03",
+      "updated_date": "2026-12-05",
+      "resolution": ""
+    },
+    {
+      "id": 2,
+      "unit_id": 6,
+      "tenant_id": 5,
+      "title": "Heating not warming the living room",
+      "description": "The living room radiator remains cold. Other rooms are warm.",
+      "category": "heating",
+      "priority": "urgent",
+      "status": "in_progress",
+      "created_date": "2026-12-03",
+      "updated_date": "2026-12-05",
+      "resolution": ""
+    },
+    {
+      "id": 3,
+      "unit_id": 1,
+      "tenant_id": 1,
+      "title": "Hallway light needs replacement",
+      "description": "The light at the entrance no longer switches on.",
+      "category": "electrical",
+      "priority": "normal",
+      "status": "open",
+      "created_date": "2026-12-03",
+      "updated_date": "2026-12-05",
+      "resolution": ""
+    },
+    {
+      "id": 4,
+      "unit_id": 10,
+      "tenant_id": 7,
+      "title": "Bedroom window handle is loose",
+      "description": "The handle has been tightened and tested.",
+      "category": "general",
+      "priority": "normal",
+      "status": "resolved",
+      "created_date": "2026-12-03",
+      "updated_date": "2026-12-05",
+      "resolution": "Handle tightened and tested with the tenant."
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "entity": "ticket",
+      "entity_id": 1,
+      "action": "open",
+      "detail": "Kitchen tap is leaking",
+      "occurred_at": "2026-12-05T09:00:00+00:00"
+    },
+    {
+      "id": 2,
+      "entity": "ticket",
+      "entity_id": 2,
+      "action": "in_progress",
+      "detail": "Heating not warming the living room",
+      "occurred_at": "2026-12-05T09:00:00+00:00"
+    },
+    {
+      "id": 3,
+      "entity": "ticket",
+      "entity_id": 3,
+      "action": "open",
+      "detail": "Hallway light needs replacement",
+      "occurred_at": "2026-12-05T09:00:00+00:00"
+    },
+    {
+      "id": 4,
+      "entity": "ticket",
+      "entity_id": 4,
+      "action": "resolved",
+      "detail": "Bedroom window handle is loose",
+      "occurred_at": "2026-12-05T09:00:00+00:00"
+    },
+    {
+      "id": 5,
+      "entity": "payment",
+      "entity_id": 6,
+      "action": "recorded",
+      "detail": "December rent payment recorded for Hugo Lefèvre",
+      "occurred_at": "2026-12-05T10:00:00+00:00"
+    }
+  ]
+}

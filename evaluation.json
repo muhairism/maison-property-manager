@@ -1,0 +1,8 @@
+{
+  "as_of": "2026-12-06",
+  "warmup_requests": 10,
+  "measured_requests": 100,
+  "scale_units": [100, 1000],
+  "p95_budget_ms": 200,
+  "budget_rationale": "Engineering target for a responsive local manager workspace. Reserves most of a one-second interaction budget for browser rendering. Not an empirically validated usability threshold or production SLA."
+}

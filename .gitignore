@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+htmlcov/
+instance/
+*.sqlite*
+.env
+output/
+.DS_Store
+
+.ruff_cache/
+config.local.json

@@ -1,0 +1,18 @@
+[project]
+name = "maison-property-manager"
+version = "1.0.0"
+description = "A local property, tenant, rent and maintenance management application."
+requires-python = ">=3.12,<3.15"
+dependencies = ["Flask==3.1.2", "waitress==3.0.2"]
+
+[dependency-groups]
+dev = ["pytest==8.4.2", "pytest-cov==7.0.0"]
+report = ["reportlab==4.4.4", "pypdf==6.1.1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["maison"]
+omit = ["maison/__main__.py"]

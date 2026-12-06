@@ -1,0 +1,7 @@
+{
+  "database": "instance/maison.sqlite3",
+  "as_of": "2026-12-06",
+  "host": "127.0.0.1",
+  "port": 5055,
+  "currency": "AED"
+}

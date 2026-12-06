@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#191919" />
+    <title>Maison · Property management</title>
+    <link rel="stylesheet" href="/static/app.css" />
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to workspace</a>
+    <aside class="sidebar">
+      <a href="#overview" class="brand"
+        ><span class="brand-mark" aria-hidden="true">m</span
+        ><span
+          >maison<span class="brand-sub">PROPERTY MANAGEMENT</span></span
+        ></a
+      >
+      <div class="workspace">
+        <span class="workspace-symbol">M</span>
+        <div>
+          <strong>Maison workspace</strong><small>Property operations</small>
+        </div>
+      </div>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav id="navigation" aria-label="Main navigation"></nav>
+      <div class="sidebar-bottom">
+        <div class="local-label"><span></span>Local workspace</div>
+        <p>Every property.<br />One clear picture.</p>
+        <div class="profile">
+          <span class="avatar">PM</span>
+          <div>
+            <strong>Property manager</strong><small>Single-user edition</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="breadcrumb">
+          Workspace <span>/</span> <strong id="breadcrumb">Overview</strong>
+        </div>
+        <div class="topbar-right">
+          <label class="search"
+            ><span aria-hidden="true">⌕</span
+            ><input
+              id="search"
+              type="search"
+              placeholder="Search this view…"
+              aria-label="Search this view" /></label
+          ><span class="top-avatar">PM</span>
+        </div>
+      </header>
+      <main id="content" tabindex="-1">
+        <div class="loading">Loading your workspace…</div>
+      </main>
+      <footer>
+        Maison
+        <span
+          >Fictional sample records · AED ·
+          <span id="snapshot-date"></span></span
+        ><a
+          href="https://github.com/muhairism/maison-property-manager"
+          target="_blank"
+          rel="noreferrer"
+          >Project repository</a
+        >
+      </footer>
+    </div>
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">MAISON WORKSPACE</span>
+          <h2 id="modal-title"></h2>
+        </div>
+        <button class="icon-button" id="close-modal" aria-label="Close dialog">
+          ×
+        </button>
+      </div>
+      <form id="record-form">
+        <div id="form-fields"></div>
+        <p id="form-error" role="alert"></p>
+        <div class="form-actions">
+          <button type="button" class="button secondary" id="cancel-modal">
+            Cancel</button
+          ><button type="submit" class="button primary" id="save-record">
+            Save record
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
